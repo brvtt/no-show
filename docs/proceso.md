@@ -41,7 +41,7 @@ Hechos que condicionan el diseño:
 | Paquete de datos | Solo lectura en `data/01_no_show` | Tomada |
 | Memoria del proceso | Este archivo, más el plan en `docs/plan.md` | Tomada |
 | Entrega | Repositorio git público. La URL desplegada suma y se intenta después de que la solución funcione en local | Tomada |
-| Stack y orden de construcción | Ver `docs/plan.md`, auditado contra `docs/directrices.md` | Cerrado para implementar. Falta un sí para instalar y programar |
+| Stack y orden de construcción | Ver `docs/plan.md`, auditado contra `docs/directrices.md` | Cerrado. El incremento 1 quedó implementado el 16-12-2026. Publicar y desplegar siguen pidiendo un sí |
 | Reglas, módulos, pruebas y seguridad | Decisiones numeradas en `docs/plan.md` | Cerradas el 16-12-2026 |
 | Reloj | Fijado al 16-12-2026 12:00, movible en la demo. El dominio recibe la hora y no usa el reloj del sistema | Cerrada |
 | Máquina de estados | Literal: `agendada` no pasa directo a `llego` | Cerrada |
@@ -94,3 +94,31 @@ Los commits de este repositorio se escriben en español. El tipo (`docs`, `feat`
 Se contrastó el repositorio con el formato abierto [AGENTS.md](https://agents.md/). Cursor lo lee en la raíz como alternativa simple a `.cursor/rules`. No hace falta un segundo sistema de reglas: duplicarlo haría que las instrucciones se separen.
 
 Se agregó `AGENTS.md` en la raíz. Es un índice corto. El caso, el plan y las directrices siguen en `docs/`. No se crearon `CLAUDE.md` ni reglas `.mdc`. `.DS_Store` ya está en `.gitignore` y no forma parte del proyecto.
+
+## 2026-12-16 — Incremento 1: dominio y pruebas
+
+El sí para instalar y programar llegó en este paso. No se reabrieron el caso, las reglas ni la estructura. No se publicó el repositorio ni se desplegó nada.
+
+Antes de escribir código se contrastó el plan con `data/01_no_show`. Un script de Node recontó filas y estados. Confirmó CIT-0068, CIT-0088, CIT-0086, las cinco citas `cancelada`, la ausencia de `llego`, los códigos N°231 y la ventana de riesgo. El historial termina el 15-12-2026 y no se pisa con las inasistencias de la agenda del 16-12.
+
+Matiz, sin cambiar la regla: la decisión 8 suma el historial y las citas ya marcadas `no_asistio`. Con solo el historial hay 10 pacientes en riesgo. Al sumar la agenda entra PAC-239 (historial el 06-12 y agenda CIT-0026 el 16-12). PAC-028, PAC-042 y PAC-173 siguen fuera: una de sus dos inasistencias es anterior al 17-09. En dermatología, PAC-060 y PAC-061 tienen la misma prioridad Alta; PAC-060 va antes por fecha de ingreso y se salta por CIT-0086. El orden implementado es el del plan.
+
+Quedó `src/domain` en funciones puras: estados, liberación del cupo a los 60 minutos, orden de la lista, elegibilidad, registro de ofertas (la respuesta vacía se completa una sola vez y una respuesta escrita no se cambia), riesgo anclado al 16-12-2026 y el valor oficial N°231. El dominio recibe la hora y no llama a `Date.now()`. No lee los CSV. Las pruebas sí leen `ejemplos_aceptacion.json` y el paquete, como oráculo.
+
+Dependencias instaladas, solo las que nombra el plan: `hono` ^5.0.3, `react` ^19.3.1, `typescript` ^7.0.2, `vitest` ^5.1.2 y `vite` ^8.4.4. Hono, React y Vite quedan declarados y este incremento no los importa. No se instaló `react-dom`, Playwright, Zod ni otro validador. `package-lock.json` se versiona.
+
+La IA escribió el dominio y las pruebas. El contraste de los CSV se revisó con la salida del script, no se dio por bueno sin ejecutarlo. La suite se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 4 archivos, 25 pruebas, todas pasaron. Duración 91 ms. Código de salida 0.
+
+```
+npm run typecheck
+```
+
+`tsc --noEmit`. Sin errores. Código de salida 0.
+
+El incremento 2 no está empezado.
