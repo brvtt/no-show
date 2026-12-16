@@ -51,15 +51,16 @@ La frase del plan que llama a la interfaz de Python «más pobre» no es el argu
 
 ## Cómo se ejecuta
 
-Todavía no está construido. Queda fijado para no improvisarlo en el incremento 3.
+La API y la pantalla ya corren.
 
-- **Desarrollo.** Vite sirve la pantalla y proxifica `/api` al proceso Node. El navegador ve un solo origen. No se abre CORS. La política de contenido estricta de las directrices se aplica en producción, porque en desarrollo rompería la recarga de Vite.
-- **Producción y quien revisa.** `npm run build` y después un solo proceso: `node` sirve la API y los archivos de `dist/`. Escucha `PORT`.
+- **Hoy.** `npm start` ejecuta `node --experimental-strip-types src/server.ts`. Un proceso escucha `PORT` o el 3000, abre SQLite en memoria y carga los CSV. Hono no trae servidor de Node: `src/server.ts` traduce `node:http` a `app.fetch`. Si existe `dist/`, ese mismo proceso sirve la pantalla construida.
+- **Desarrollo de la pantalla.** `npm run dev` sirve la interfaz con Vite y proxifica `/api` al proceso Node. El navegador ve un solo origen en `http://localhost:5173/`. No se abre CORS. La política de contenido estricta de las directrices se aplica al servir `dist/`, porque en desarrollo rompería la recarga de Vite.
+- **Producción y quien revisa, cuando la pantalla esté construida.** `npm run build` y después el mismo proceso: `node` sirve la API y los archivos de `dist/`. Escucha `PORT`.
 - **Arranque.** Base nueva en memoria. Carga de los CSV sin modificar `data/01_no_show`. El reloj de la demo parte en 2026-12-16 12:00 y vive en el servidor. El dominio no llama a `Date.now()`. La ventana de riesgo no se mueve con ese reloj.
 - **Identificadores.** La base asigna el id de la cita recuperada y la clave de cada oferta. El dominio devuelve la cita nueva sin id.
 - **Cupo liberado.** No se infiere de una fila que ya venía `cancelada`. Se guarda el resultado de la transición. Las cinco cancelaciones del paquete no generan oferta al cargar.
 
-Node 24 es parte del stack. `package.json` todavía no declara `engines`. Conviene añadirlo antes de publicar, para que un hosting no construya con otro Node. No es otra librería.
+Node 24 es parte del stack. `package.json` declara `engines` con `node` `>=24`, para que un hosting no construya con otro Node. No es otra librería.
 
 Hono 5 habla la API Fetch y no trae un servidor de Node en el paquete. Para escuchar basta un puente corto con `node:http` que llame a `app.fetch`. No se agrega `@hono/node-server` mientras ese puente alcance. Si no alcanza, esa dependencia pide el sí que el plan ya exige para cualquier paquete no nombrado.
 
@@ -80,10 +81,7 @@ Estas no cambian el stack. Evitan que el incremento 2 implemente la frase vieja.
 
 ## Piezas que el plan no nombra
 
-No se instalan en esta auditoría.
-
-- `react-dom` y los tipos de React, en el incremento de la pantalla. React en el navegador no monta sin el paquete del DOM.
-- `@vitejs/plugin-react`, cuando exista el primer archivo de la interfaz.
+Se instalaron al construir la pantalla, con un sí: `react-dom`, `@types/react`, `@types/react-dom` y `@vitejs/plugin-react`. React en el navegador no monta sin el paquete del DOM.
 - El `tsconfig` actual no incluye DOM ni JSX. La pantalla necesita su propia configuración, o el chequeo de tipos falla al aparecer el primer `.tsx`.
 
 `@hono/node-server` no entra mientras el puente con `node:http` sirva.

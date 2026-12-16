@@ -148,3 +148,105 @@ Sin contar el código ya escrito, el núcleo sigue siendo el mejor corte para es
 ## 2026-12-16 — Diagrama por cajas y stack confirmado
 
 Se redibujó `docs/arquitectura/arquitectura.html` como diagrama de contenedores: límite naranja del proceso, color por tipo y flechas con nombre. Al pulsar una caja, el panel dice qué hace y qué no hace. Los flujos y la máquina de estados siguen, y también escriben en ese panel. La decisión de stack quedó anotada en `docs/arquitectura/stack.md`, incluida la de mantener React después de mirarlo como si el dominio no existiera.
+
+## 2026-12-16 — Incremento 2: datos y API
+
+Se cargan los CSV en SQLite en memoria al arrancar, sin modificar `data/01_no_show`. Las cinco citas que ya venían `cancelada` no quedan liberadas. La API no recalcula la regla: pide el resultado al dominio y la base guarda eso.
+
+La decisión 5 manda sobre la frase «ofertas solo de inserción». Mirar a la siguiente persona no escribe. La fila nace al registrar la respuesta. Si rechaza o no contesta, en el mismo paso se inserta la siguiente con respuesta vacía. Esa respuesta vacía se completa una sola vez. Una respuesta escrita no se cambia y no hay `DELETE`. Aceptar crea una cita nueva `confirmada` en el mismo profesional, box y hora.
+
+El 404 es una cita que no existe. Una persona que no es la siguiente, en una cita que sí existe, responde 409. Un cuerpo inválido, un campo de más o un cuerpo que pasa de 32 KB responde 400. El 500 dice «Error interno» y el detalle queda en el log. El log de acceso guarda método, ruta, estado y duración, no el cuerpo. No hay CORS. El SQL va con parámetros.
+
+`npm start` levanta el proceso con `node --experimental-strip-types`. Escucha `PORT` o 3000. No se instaló ningún paquete nuevo. No se publicó ni se desplegó.
+
+La IA escribió la carga, las rutas y las pruebas. Se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 6 archivos, 37 pruebas, todas pasaron. Duración 143 ms. Código de salida 0.
+
+```
+npm run typecheck
+```
+
+`tsc --noEmit`. Sin errores. Código de salida 0.
+
+Además se levantó el proceso en el puerto 8768 y se llamó la agenda del 16-12 (51 citas, PAC-052 en CIT-0049 con riesgo), una transición `atendida` → `no_asistio` (409) y una cita inexistente (404). El proceso se detuvo después. El incremento 3 no está empezado.
+
+## 2026-12-16 — README al día con lo que ya corre
+
+El correo pide un README con decisiones y con el uso de la IA, y una forma de ejecutar la entrega. El README de la raíz todavía decía que la aplicación no estaba escrita. Eso contradecía el incremento 2.
+
+Se reescribió `README.md` con el contraste contra el correo, los comandos `npm test`, `npm run typecheck` y `npm start`, las decisiones que ya rigen y lo que falta. No lleva nombre ni correo. Las horas no se inventan.
+
+También se corrigieron las frases que seguían diciendo que no había repositorio, que el código no podía empezar o que la API no estaba construida: `docs/plan.md`, `docs/directrices.md`, `docs/estructura.md`, `docs/arquitectura/stack.md` y `AGENTS.md`. La regla nueva es que cada cambio revisa la documentación que afecta y la actualiza en el mismo commit. La historia de esta bitácora no se reescribe.
+
+## 2026-12-16 — Incremento 3: pantalla de la secretaria
+
+La secretaria elige el día, fija el reloj y opera solo las acciones que devuelve la API. La jefa ve la misma agenda y no tiene botones. La pantalla no reordena la lista ni decide la transición. Los nombres oficiales N°231, el panel y los recordatorios quedan para el incremento 4.
+
+Se instaló, con un sí, lo que la pantalla necesita y el plan no había declarado todavía: `react-dom` ^19.3.1, `@types/react` ^19.3.4, `@types/react-dom` ^19.3.0 y `@vitejs/plugin-react` ^6.3.1. No se instaló Playwright ni Testing Library. No hay Docker: fijaría Node 24, pero quien revisa igual tendría que instalar Docker. La vía en la que no se instala nada es la URL, y esa sigue pidiendo un sí aparte.
+
+Al registrar un rechazo, la agenda no cambia de cita ni de bandera `liberado`, así que el efecto no volvía a pedir la siguiente persona y el panel se quedaba en la anterior. `refresh` ahora vuelve a pedirla. Se vio en el navegador: después del arreglo, rechazar a PAC-031 pasó el panel a PAC-042 sin recargar.
+
+La IA escribió la pantalla y el arreglo. Se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 6 archivos, 38 pruebas, todas pasaron. Duración 159 ms. Código de salida 0.
+
+```
+npm run typecheck
+```
+
+`tsc --noEmit`. Sin errores. Código de salida 0.
+
+```
+npm run build
+```
+
+Vite v8.4.4. Salió `dist/index.html`, `dist/assets/index-CypCvHEW.css` (2.65 kB) y `dist/assets/index-CM3R5AIr.js` (225.47 kB). Código de salida 0.
+
+En el navegador, `http://localhost:5173/` (Vite no abre `127.0.0.1`). El 16 de diciembre, PAC-052 en CIT-0049 muestra «Riesgo de inasistencia» y CIT-0001, atendida, no ofrece acciones. Con el reloj en `2026-12-17 09:00`, cancelar CIT-0068 dejó el cupo liberado: siguiente PAC-022, salto de PAC-070 por otro centro. Rechazar a PAC-022 dejó a PAC-014. En modo jefa el texto dice que la agenda se consulta y no hay botones. La cancelación a las 09:30 no se repitió en esta base, que ya tenía el recorrido de las 09:00; esa regla sigue cubierta por las pruebas de la API. El incremento 4 no está empezado.
+
+## 2026-12-16 — Incremento 4: panel, recordatorios y nombres N°231
+
+La pantalla muestra lo que la API ya calculaba. La jefa ve liberados, recuperados y el historial de ofertas. Los recordatorios salen en el orden del servidor, la cita más próxima primero. La agenda, la lista y el centro usan el valor oficial N°231: Cardiología, y el código 48 como «Psiquiatría Adulto», no como «Salud mental». Un salto por otro centro trae la comuna y la región. Mirar a la siguiente persona sigue sin escribir una oferta.
+
+No se instaló ningún paquete. No se publicó ni se desplegó.
+
+La IA escribió las etiquetas en la API, la pantalla y la prueba nueva. Se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 6 archivos, 39 pruebas, todas pasaron. Duración 174 ms. Código de salida 0.
+
+```
+npm run typecheck
+```
+
+`tsc --noEmit`. Sin errores. Código de salida 0.
+
+```
+npm run build
+```
+
+Vite v8.4.4. Salió `dist/index.html`, `dist/assets/index-BLTrJ5pd.css` (3.35 kB) y `dist/assets/index-BCyTNoBx.js` (227.93 kB). Código de salida 0.
+
+En `http://localhost:5173/` el primer recordatorio es PAC-052, CIT-0049, Cardiología, 14:00. El centro dice Providencia, Metropolitana de Santiago. No aparece «Salud mental». En modo jefa el panel parte en 0 liberados y 0 recuperados. Con el reloj en `2026-12-17 09:00`, cancelar CIT-0068 deja 1 liberado, 0 recuperados y el historial vacío, porque mirar no registra una oferta. La siguiente persona es PAC-022 y PAC-070 se lee «otro centro · Ñuñoa, Metropolitana de Santiago». La jefa no tiene botones. El incremento 5 no está empezado.
+
+## 2026-12-16 — Incremento 5: README contrastado con el correo
+
+El correo pide un problema, el paquete ficticio y una entrega por repositorio, URL o ZIP de hasta 50 MB, con un README de decisiones y de uso de la IA. La revisión es ciega. Las horas son opcionales y no se inventan. El plazo sigue siendo el 22 de diciembre de 2026 a las 23:59, hora de Chile.
+
+El README ya tenía las decisiones, el orden de las 5.000 personas, lo que quedó fuera y cómo se revisó la IA. Faltaba el camino de quien revisa: un solo proceso. Ahora el README manda `npm install`, `npm test`, `npm run typecheck`, `npm run build` y `npm start`, y abrir `http://127.0.0.1:3000/`. Los dos procesos de Vite quedan como desarrollo. `package.json` declara `engines` con Node `>=24`. No hay nombre ni correo de quien postula.
+
+No se publicó ni se desplegó. Eso sigue pidiendo un sí.
+
+Se ejecutó `npm audit --audit-level=high`: 0 vulnerabilidades. El proceso del puerto 3000 respondió 200 a la página, al JavaScript, a la hoja de estilo y a la agenda. En el navegador, `http://127.0.0.1:3000/` mostró la pantalla construida: Providencia, Cardiología, Psiquiatría Adulto y el panel de la jefa. Esa base ya tenía la cancelación de CIT-0068, así que el panel marcaba 1 liberado y 0 recuperados. Sin `node_modules`, `dist` ni `.git`, la carpeta mide 0,45 MB.

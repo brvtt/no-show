@@ -4,7 +4,7 @@ Este archivo es la entrada. El detalle vive en `docs/` y manda sobre este resume
 
 ## Qué es este repositorio
 
-Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secretaria no pierda cupos. Los datos de `data/01_no_show/` son ficticios y no se editan. El dominio del incremento 1 ya está escrito. La API y la pantalla todavía no.
+Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secretaria no pierda cupos. Los datos de `data/01_no_show/` son ficticios y no se editan. El dominio, la API, la pantalla de la secretaria y el panel de la jefa ya están escritos. Publicar y desplegar todavía no.
 
 ## Leer antes de cambiar código
 
@@ -17,11 +17,12 @@ Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secr
 ## Cómo trabajar
 
 - El hilo principal lleva el objetivo. Delega exploración y tareas acotadas. No reabras el caso ni el stack.
-- El incremento 1 está cerrado: `src/domain` y las pruebas Vitest. El siguiente, cuando se retome el plan, es datos y API. Instalar solo las dependencias que nombra `docs/plan.md`; cualquier otra pide un sí.
+- El incremento 5 está cerrado en lo local: el README ya se contrastó con el correo. Publicar el repositorio y desplegar una URL piden un sí aparte. Instalar solo las dependencias que nombra `docs/plan.md`; cualquier otra pide un sí. `react-dom`, sus tipos y `@vitejs/plugin-react` ya se instalaron para la pantalla.
 - No publiques el repositorio ni despliegues. Eso pide un sí aparte.
 - Identificadores y pruebas en inglés. Interfaz, README y mensajes de commit en español. El tipo del commit queda en inglés (`docs`, `feat`, `fix`, `test`).
 - No pongas nombre, correo ni usuario en el código, el README ni `package.json`.
 - Una verificación se declara hecha solo si el comando se ejecutó y se vio el resultado. Anótalo en `docs/proceso.md`.
+- En el mismo cambio, revisa qué documentación afecta y actualízala. El README describe lo que ya se puede ejecutar. No dejes esa actualización para un commit posterior. No reescribas la historia de `docs/proceso.md`.
 
 ## Límites
 

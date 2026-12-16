@@ -116,9 +116,9 @@ Queda fuera, y decirlo en el README es la decisión profesional: login, cifrado 
 
 GitHub pide que el README diga qué es el proyecto, para qué sirve y cómo empezar, y que el detalle largo viva en otro lado: [About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
 
-El README de la raíz, al cerrar, lleva: cómo instalar y ejecutar, cómo corren las pruebas, decisiones, qué quedó fuera, la respuesta corta a las 5.000 personas y cómo se usó y se revisó la IA. Sin nombre, sin correo y sin diario de prompts.
+El README de la raíz se mantiene al día con lo que ya se puede ejecutar. Lleva: cómo instalar y ejecutar, cómo corren las pruebas, decisiones, qué quedó fuera, la respuesta corta a las 5.000 personas y cómo se usó y se revisó la IA. Sin nombre, sin correo y sin diario de prompts. Al cerrar se contrasta con `docs/proceso.md` y con el correo del desafío.
 
-`docs/proceso.md` sigue siendo la memoria interna. No se publica como si fuera el informe de la entrega. Al final se contrasta con el README para que no quede una decisión sin declarar.
+`docs/proceso.md` sigue siendo la memoria interna. No se publica como si fuera el informe de la entrega. Cada cambio que altere una decisión, un comando o el alcance revisa el README, el plan, la estructura y el stack, y los actualiza en el mismo commit.
 
 ## Relación con las skills del proyecto
 

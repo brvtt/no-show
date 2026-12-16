@@ -6,10 +6,10 @@ Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa
 
 ```
 .
-├── README.md                 # cómo ejecutar, decisiones y uso de IA; se completa al cerrar
+├── README.md                 # cómo ejecutar hoy, decisiones y uso de IA
 ├── AGENTS.md                 # entrada corta para agentes; el detalle sigue en docs/
 ├── .gitignore
-├── package.json              # se crea al empezar a programar
+├── package.json              # dependencias que nombra el plan
 ├── tsconfig.json
 ├── vite.config.ts
 ├── index.html                # entrada de Vite, en la raíz
@@ -42,7 +42,7 @@ Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa
     └── web/                  # pantalla de la secretaria y de la jefa
 ```
 
-`src/domain` existe desde el incremento 1. `api`, `db`, `web` y `server.ts` aparecen en el incremento que los necesita, no antes.
+`src/domain`, `src/api`, `src/db`, `src/web` y `src/server.ts` existen. La pantalla muestra la agenda, el panel y los recordatorios.
 
 ## Qué va en cada lugar
 

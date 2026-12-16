@@ -1,6 +1,6 @@
 # Plan de implementación — caso 1
 
-Estado: **auditado el 16-12-2026** contra `docs/directrices.md`. Las decisiones de reglas, módulos, pruebas y seguridad quedan cerradas abajo. No se escribe código hasta un sí para empezar, porque eso instala dependencias.
+Estado: **en construcción el 16-12-2026**. Las decisiones de reglas, módulos, pruebas y seguridad quedan cerradas abajo. Los incrementos 1 a 4 están escritos y el README ya se contrastó con el correo. Publicar y desplegar siguen pidiendo un sí aparte.
 
 ## Objetivo y alcance
 
@@ -141,7 +141,7 @@ Objetivo: la persona que revisa abre un enlace y entiende la entrega.
 
 - README en español, sin datos identificables: cómo ejecutar, decisiones de este plan, qué quedó fuera, cómo se usó la IA y cómo se validó.
 - Respuesta corta a las 5.000 personas: el orden es la consulta indexada, no un sort en la pantalla.
-- El enlace de entrega es un repositorio git público. Esta carpeta todavía no es un repositorio. Se crea y se publica cuando la aplicación corre en local, con un sí para hacerlo.
+- El enlace de entrega es un repositorio git público. El repositorio local ya existe. Publicarlo pide un sí aparte, cuando la aplicación corra en local.
 - La URL desplegada va después. Si el hosting no queda listo antes del cierre, la entrega sigue siendo válida con el repositorio.
 
 ## Entrega y despliegue
@@ -162,16 +162,16 @@ Camino de despliegue, cuando exista el repo público: un servicio web en Render 
 Según `docs/directrices.md`. Vitest en el dominio y en el router. Playwright no entra en la entrega. Un flujo de navegador, si sobra tiempo al final, sería uno solo y no reemplaza los CA.
 
 - Dominio en el incremento 1: CA1–CA5, CIT-0068, CIT-0088, transiciones rechazadas, las 09:00 en punto liberan y las 09:30 no, PAC-028 / PAC-042 / PAC-173 sin marca de riesgo, prioridad que no se ordene como texto.
-- API y SQLite en memoria en el incremento 2: CA3 y CA4 por HTTP, una oferta que solo se inserta, un cuerpo inválido que responde 400.
+- API y SQLite en memoria en el incremento 2: CA3 y CA4 por HTTP, la oferta nace al responder y la siguiente queda vacía una sola vez, un cuerpo inválido que responde 400.
 - Recorrido manual, cuando exista la pantalla: cancelar CIT-0068 con el reloj en 2026-12-17 08:30, ver a PAC-022, rechazar, ver a PAC-014 y las dos ofertas; abrir el 16-12 y ver el riesgo de PAC-052; la acción `no_asistio` no aparece en una cita `atendida`.
 
 No hay un porcentaje de cobertura como meta. El oráculo es el enunciado y `ejemplos_aceptacion.json`.
 
 ## Documentación
 
-- `docs/proceso.md` se actualiza en cada incremento.
+- `docs/proceso.md` se actualiza en cada incremento. No se reescribe la historia.
 - `docs/plan.md` se actualiza si cambia una decisión.
-- El README de la raíz se escribe en el incremento 5, no antes, para que describa lo que realmente quedó.
+- El README de la raíz se actualiza en el mismo cambio que altera cómo se ejecuta el proyecto o qué queda entregable. Describe lo que ya corre, no lo que todavía no existe. El incremento 5 lo contrasta con esta bitácora y con el correo antes de publicar.
 
 ## Operaciones que piden un sí
 
@@ -214,9 +214,9 @@ La hora de la operación viaja como `en` con el formato `AAAA-MM-DD HH:mm`. Si n
 
 | Método y ruta | Uso |
 | --- | --- |
-| `GET /api/agenda?fecha=2026-12-16` | Citas del día con profesional, box, estado, código N°231 y marca de riesgo. |
+| `GET /api/agenda?fecha=2026-12-16` | Citas del día con profesional, box, estado, código N°231, nombre oficial y marca de riesgo. Incluye el centro con región y comuna oficiales. |
 | `POST /api/citas/:id/transiciones` | Cuerpo `{ "estado", "en" }`. Aplica R1 y, si cancela, R2. |
-| `GET /api/citas/:id/siguiente?en=` | Siguiente persona elegible, motivo y a quién se saltó. Vacío si el cupo no está liberado o no hay elegibles. |
+| `GET /api/citas/:id/siguiente?en=` | Siguiente persona elegible, motivo y a quién se saltó. Si el salto es de otro centro, trae su comuna y región. Vacío si el cupo no está liberado o no hay elegibles. |
 | `POST /api/ofertas` | Cuerpo `{ "citaId", "pacienteId", "respuesta", "en" }`. `respuesta` es `acepta`, `rechaza` o `no_contesta`. |
 | `GET /api/panel` | Totales de liberados y recuperados, más el historial de ofertas. |
 | `GET /api/recordatorios?en=` | Lista priorizada de recordatorios. |
@@ -232,11 +232,9 @@ La hora de la operación viaja como `en` con el formato `AAAA-MM-DD HH:mm`. Si n
 
 ## Lo que sigue abierto
 
-El incremento 1 puede empezar en el siguiente chat: dominio, pruebas e instalación de las dependencias que nombra este plan.
+El README ya se contrastó con el correo y con esta bitácora. Publicar el repositorio y dejar la URL siguen pidiendo un sí aparte.
 
 Sigue haciendo falta un sí aparte para:
 
-- Publicar el repositorio, cuando la aplicación corra en local.
+- Publicar el repositorio, cuando la aplicación corra en local con la pantalla.
 - Desplegar en Render, cuando esa publicación exista.
-
-No queda ambigüedad de regla, de módulo ni de nivel de prueba para empezar el incremento 1.
