@@ -1,0 +1,66 @@
+# Estructura del repositorio
+
+Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa al crear archivos. No se abre una segunda carpeta de pruebas, de datos ni de documentación.
+
+## Árbol
+
+```
+.
+├── README.md                 # cómo ejecutar, decisiones y uso de IA; se completa al cerrar
+├── .gitignore
+├── package.json              # se crea al empezar a programar
+├── tsconfig.json
+├── vite.config.ts
+├── index.html                # entrada de Vite, en la raíz
+├── data/
+│   └── 01_no_show/           # paquete oficial del desafío; no se edita
+│       ├── agenda.csv
+│       ├── lista_espera.csv
+│       ├── historial_asistencia.csv
+│       ├── centros.csv
+│       ├── ejemplos_aceptacion.json
+│       ├── LEEME.txt
+│       ├── CODIGOS_N231.md
+│       └── codigos_n231/
+├── docs/
+│   ├── instrucciones-desafio.md
+│   ├── caso-1-no-show.md
+│   ├── directrices.md
+│   ├── plan.md
+│   ├── proceso.md
+│   └── estructura.md
+└── src/
+    ├── server.ts             # un proceso: API y, en producción, la interfaz ya construida
+    ├── domain/               # reglas puras y sus pruebas
+    ├── api/                  # HTTP y sus pruebas
+    ├── db/                   # esquema, carga de CSV y consultas
+    └── web/                  # pantalla de la secretaria y de la jefa
+```
+
+`src/` todavía no existe. Se crea en el incremento 1, con `domain` primero. El resto aparece en el incremento que lo necesita, no antes.
+
+## Qué va en cada lugar
+
+| Lugar | Qué es | Qué no va aquí |
+| --- | --- | --- |
+| `data/01_no_show` | Archivos tal como los entregó el desafío | Código, notas nuestras, bases generadas |
+| `docs/` | Caso, plan, directrices y bitácora | La aplicación y el paquete de datos |
+| `src/domain` | Estados, orden, riesgo, elegibilidad. Sin framework | HTTP, SQL, React |
+| `src/api` | Rutas del contrato y validación del cuerpo | Calcular la regla de nuevo |
+| `src/db` | SQLite, carga al arrancar, ofertas de solo inserción | Decidir si una transición es legal |
+| `src/web` | Agenda, panel y recordatorios | Duplicar el orden de la lista |
+| `src/server.ts` | Arranque, puerto `PORT`, cabeceras, estáticos de `dist/` | Reglas de negocio |
+
+Las pruebas viven junto al código que prueban: `src/domain/cupo-liberation.test.ts` al lado de la regla. No hay una carpeta `tests/` aparte. Vitest las encuentra por el nombre `*.test.ts`.
+
+## Archivos de soporte, cuando existan
+
+- `package.json` declara solo lo que el plan nombra: TypeScript, Vitest, Hono, React y Vite.
+- `package-lock.json` se versiona.
+- `.env.example` solo si hace falta mostrar `PORT`. El `.env` real no se versiona.
+- La base SQLite se crea al arrancar y no se versiona.
+- `dist/` es salida de la construcción y no se versiona.
+
+## Nombre y revisión ciega
+
+El README, `package.json` y los comentarios no llevan nombre, correo ni usuario de GitHub. El paquete de datos se versiona porque sin él las pruebas no tienen oráculo.

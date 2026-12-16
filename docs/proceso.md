@@ -1,0 +1,90 @@
+# Bitácora del proceso
+
+Memoria de trabajo de este repositorio. Al cierre, el README de la entrega se contrasta con este archivo: decisiones, orden de construcción, qué quedó fuera y cómo se usó la IA.
+
+Cada entrada nueva se agrega al final. No se reescribe la historia para que quede más limpia.
+
+## Cómo anotar
+
+- Fecha y qué se hizo.
+- Decisión, motivo y opciones que quedaron sobre la mesa.
+- Qué hizo la IA y qué se revisó a mano o con una prueba.
+- Horas aproximadas, cuando las tengamos.
+
+## 2026-12-16 — Contexto y elección del caso
+
+Se recorrió el sitio público de Talento UC CHRISTUS y se guardó el correo del desafío en `docs/instrucciones-desafio.md`.
+
+Decisión: resolver el problema 1, No-show, agenda ambulatoria. Motivo: es el caso más cercano al producto del cargo (agenda, lista priorizada, registro de ofertas) y muestra full-stack y back-end en una sola entrega. El problema 6 queda como el caso de machine learning. El problema 5 queda como el caso de integración. El enunciado del caso 1 quedó en `docs/caso-1-no-show.md`.
+
+La elección en el sitio es irreversible. La persona que postula la confirmó.
+
+## 2026-12-16 — Revisión del paquete
+
+El paquete está en `data/01_no_show` y no se modifica: es la evidencia del desafío. El contraste con el enunciado quedó en `docs/caso-1-no-show.md`, sección «Contraste con el paquete».
+
+Hechos que condicionan el diseño:
+
+- El reloj del dominio es el 16-12-2026 a las 12:00. Usar la hora real del servidor entre el 17 y el 22 de diciembre dejaría todas las citas en el pasado.
+- La agenda es de CEN-01 aunque el CSV no trae `centro_id`.
+- El estado persistido se llama `llego`.
+- Las cancelaciones que ya vienen en el archivo no tienen hora de cancelación: no generan ofertas al cargar.
+- La prioridad se ordena por un rango explícito (Alta, Media, Baja), no alfabéticamente.
+- La especialidad se identifica por el código N°231. El nombre del archivo y el valor oficial difieren en cuatro especialidades.
+- La ventana de riesgo es de 90 días. Contar todo el historial marca mal a PAC-028, PAC-042 y PAC-173.
+
+## Decisiones vigentes
+
+| Tema | Decisión | Estado |
+| --- | --- | --- |
+| Caso | Problema 1 | Tomada |
+| Paquete de datos | Solo lectura en `data/01_no_show` | Tomada |
+| Memoria del proceso | Este archivo, más el plan en `docs/plan.md` | Tomada |
+| Entrega | Repositorio git público. La URL desplegada suma y se intenta después de que la solución funcione en local | Tomada |
+| Stack y orden de construcción | Ver `docs/plan.md`, auditado contra `docs/directrices.md` | Cerrado para implementar. Falta un sí para instalar y programar |
+| Reglas, módulos, pruebas y seguridad | Decisiones numeradas en `docs/plan.md` | Cerradas el 16-12-2026 |
+| Reloj | Fijado al 16-12-2026 12:00, movible en la demo. El dominio recibe la hora y no usa el reloj del sistema | Cerrada |
+| Máquina de estados | Literal: `agendada` no pasa directo a `llego` | Cerrada |
+
+## Uso de IA hasta aquí
+
+La IA recorrió el sitio, contrastó los seis problemas con la rúbrica y el cargo, y recomendó el caso 1. La elección la tomó la persona que postula. Después la IA leyó el paquete, contó filas y comprobó CA1, CA5 y los dos ejemplos adicionales contra los CSV. Esos conteos se revisaron en la salida del script, no se dieron por buenos sin ejecutarlos. Aún no hay código de la solución.
+
+## 2026-12-16 — Cómo se entrega
+
+Decisión: la entrega principal es el enlace de un repositorio público. La URL desplegada suma y vale la pena, y se intenta solo después de que la solución funcione en local. Si el hosting no alcanza a quedar listo, el repositorio igual cumple el formulario.
+
+Esta carpeta todavía no es un repositorio git. El comando `gh` no está instalado. Node v24.21.0 sí está, y `node:sqlite` abrió una base en memoria en esta máquina. Por eso el plan deja de usar un módulo nativo de SQLite: el mismo proceso puede construirse en un hosting gratuito.
+
+El despliegue previsto, cuando haya un sí, es un servicio web de Render sobre ese repositorio público. Al arrancar se cargan los CSV. No se publica nada en este paso.
+
+## 2026-12-16 — Directrices y auditoría del plan
+
+Se escribieron las directrices en `docs/directrices.md` a partir de las skills del proyecto y de fuentes públicas (Fowler, Google Testing Blog, Kent C. Dodds, Playwright, Vitest, OWASP Top 10 2025 y sus cheat sheets, Node.js, MDN, Apple HIG, guía de TypeScript de Google y GitHub).
+
+Tres búsquedas en paralelo, revisadas antes de adoptarlas:
+
+- Pruebas: el peso queda en Vitest sobre las reglas. Playwright no entra en la entrega base.
+- Seguridad: validación, SQL parametrizado, errores sin stack, cabeceras mínimas, sin CORS y sin secretos. Login, cifrado de la base y WAF quedan fuera.
+- Arquitectura e interfaz: cuatro módulos y una pantalla de escritorio sobria. Sin hexagonal, CQRS ni microservicios.
+
+Con eso se auditó `docs/plan.md`. Se cerraron el contrato HTTP, el significado de liberado y recuperado, el estado de la cita nueva al aceptar, la ventana de riesgo y el corte de pruebas. Sigue abierto solo el sí para instalar y programar, y más adelante el sí para publicar el repo y para desplegar.
+
+La IA redactó las directrices y propuso los cierres. Los conteos del paquete que sostienen los ejemplos ya se habían ejecutado en el paso anterior. No se instaló nada ni se escribió código de la solución.
+
+## 2026-12-16 — Cierre previo a programar
+
+Revisión final del caso contra el plan. Dos ajustes, sin reglas nuevas:
+
+- Elegir el día (16, 17 o 18 de diciembre) entra en la pantalla de la secretaria. Había quedado como plus y la demo no se puede hacer sin eso. El filtro por centro sigue siendo plus.
+- La oferta se guarda al registrar la respuesta. Si rechaza o no contesta, la siguiente queda abierta en la misma operación. Mirar quién sigue no escribe una fila.
+
+Con eso el caso y la documentación quedan listos para el incremento 1. Sigue haciendo falta el sí para instalar dependencias y programar.
+
+## 2026-12-16 — Estructura del repositorio
+
+Esta carpeta es el repositorio que se va a publicar. La persona que postula hace `git init`. No se inicializó git desde aquí.
+
+El paquete oficial salió de `docs/` y quedó en `data/01_no_show/`, sin cambiar su contenido. La documentación se queda en `docs/`. El mapa de lo que existe y de lo que se va a crear está en `docs/estructura.md`. Se agregaron `.gitignore` y un README corto que no describe una aplicación todavía inexistente. `src/` se crea al empezar el incremento 1.
+
+Los commits de este repositorio se escriben en español. El tipo (`docs`, `feat`, `fix`) queda en inglés, según Conventional Commits. La primera línea es corta; el cuerpo se usa cuando el cambio junta varias cosas, como este registro inicial.
