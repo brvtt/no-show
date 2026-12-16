@@ -1,0 +1,205 @@
+:root {
+  --ink: #1c2430;
+  --muted: #5c6b7a;
+  --line: #d5dde6;
+  --paper: #f4f6f8;
+  --card: #ffffff;
+  --blue: #1f4e79;
+  --blue-soft: #e7f0f8;
+  --green-soft: #e7f6ee;
+  --amber-soft: #fbf3e4;
+  --rose-soft: #fdecef;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 16px/1.45 -apple-system, "Segoe UI", sans-serif;
+}
+
+button, input { font: inherit; }
+
+button { cursor: pointer; }
+
+.app { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.lede { margin: 4px 0 0; color: var(--muted); }
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: end;
+  margin-top: 18px;
+}
+
+.group { display: flex; flex-direction: column; gap: 6px; }
+
+.group span, .clock-form span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.choices { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.choices button, .secondary, .primary {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.choices button[aria-pressed="true"], .primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+
+.clock-form { display: flex; gap: 8px; align-items: center; }
+
+.clock-form input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  width: 180px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.error {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #e7b4be;
+  background: var(--rose-soft);
+  border-radius: 8px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+section h2 {
+  margin: 18px 0 8px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 64px 52px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.row[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
+
+.time { font-variant-numeric: tabular-nums; font-weight: 650; }
+
+.who { display: flex; flex-direction: column; }
+.who small { color: var(--muted); }
+
+.badge {
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.badge.confirmada, .badge.llego { background: var(--blue-soft); }
+.badge.atendida { background: var(--green-soft); }
+.badge.cancelada { background: var(--amber-soft); }
+.badge.no_asistio { background: var(--rose-soft); }
+
+.risk { color: #8a3b1d; font-size: 13px; }
+
+.side {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.detail h3 { margin: 0 0 8px; font-size: 18px; }
+.detail p { margin: 0 0 10px; }
+.detail h4 { margin: 14px 0 6px; font-size: 14px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.empty { color: var(--muted); }
+
+.reminders { margin-top: 20px; }
+.reminders h2 { margin: 0 0 8px; }
+
+.scroll { max-height: 220px; overflow: auto; }
+
+.reminder {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.counts p {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.counts strong { display: block; font-size: 22px; }
+.counts span { color: var(--muted); font-size: 13px; }
+
+.detail ul { margin: 0; padding-left: 18px; }
+.detail li { margin: 4px 0; }
+
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; }
+  .side { position: static; }
+}
