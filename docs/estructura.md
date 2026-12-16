@@ -7,6 +7,7 @@ Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa
 ```
 .
 ├── README.md                 # cómo ejecutar, decisiones y uso de IA; se completa al cerrar
+├── AGENTS.md                 # entrada corta para agentes; el detalle sigue en docs/
 ├── .gitignore
 ├── package.json              # se crea al empezar a programar
 ├── tsconfig.json

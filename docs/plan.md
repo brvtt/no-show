@@ -232,10 +232,11 @@ La hora de la operación viaja como `en` con el formato `AAAA-MM-DD HH:mm`. Si n
 
 ## Lo que sigue abierto
 
-Hace falta un sí de la persona que postula para:
+El incremento 1 puede empezar en el siguiente chat: dominio, pruebas e instalación de las dependencias que nombra este plan.
 
-- Empezar a programar e instalar las dependencias nombradas en este plan.
-- Crear el repositorio git y publicarlo, cuando la aplicación corra en local.
+Sigue haciendo falta un sí aparte para:
+
+- Publicar el repositorio, cuando la aplicación corra en local.
 - Desplegar en Render, cuando esa publicación exista.
 
 No queda ambigüedad de regla, de módulo ni de nivel de prueba para empezar el incremento 1.

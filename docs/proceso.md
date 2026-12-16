@@ -88,3 +88,9 @@ Esta carpeta es el repositorio que se va a publicar. La persona que postula hace
 El paquete oficial salió de `docs/` y quedó en `data/01_no_show/`, sin cambiar su contenido. La documentación se queda en `docs/`. El mapa de lo que existe y de lo que se va a crear está en `docs/estructura.md`. Se agregaron `.gitignore` y un README corto que no describe una aplicación todavía inexistente. `src/` se crea al empezar el incremento 1.
 
 Los commits de este repositorio se escriben en español. El tipo (`docs`, `feat`, `fix`) queda en inglés, según Conventional Commits. La primera línea es corta; el cuerpo se usa cuando el cambio junta varias cosas, como este registro inicial.
+
+## 2026-12-16 — Entrada para agentes
+
+Se contrastó el repositorio con el formato abierto [AGENTS.md](https://agents.md/). Cursor lo lee en la raíz como alternativa simple a `.cursor/rules`. No hace falta un segundo sistema de reglas: duplicarlo haría que las instrucciones se separen.
+
+Se agregó `AGENTS.md` en la raíz. Es un índice corto. El caso, el plan y las directrices siguen en `docs/`. No se crearon `CLAUDE.md` ni reglas `.mdc`. `.DS_Store` ya está en `.gitignore` y no forma parte del proyecto.
