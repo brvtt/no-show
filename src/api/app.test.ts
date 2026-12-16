@@ -17,6 +17,7 @@ type AgendaBody = {
     profesionalId: string;
     pacienteId: string;
     riesgo: boolean;
+    origenCitaId: string | null;
   }[];
 };
 
@@ -264,6 +265,15 @@ describe("appointment API", () => {
       fechaHora: original.fechaHora,
       box: original.box,
       profesionalId: original.profesionalId,
+      origenCitaId: "CIT-0068",
+    });
+    expect(cancelled).toMatchObject({ origenCitaId: null });
+    const panelBody = (await (await app.request("/api/panel")).json()) as {
+      ofertas: { citaId: string; respuesta: string; citaRecuperadaId: string | null }[];
+    };
+    expect(panelBody.ofertas.find((offer) => offer.respuesta === "acepta")).toMatchObject({
+      citaId: "CIT-0068",
+      citaRecuperadaId: payload.citaRecuperada.id,
     });
 
     const panel = (await (await app.request("/api/panel")).json()) as {
@@ -272,6 +282,38 @@ describe("appointment API", () => {
     };
     expect(panel.liberados).toBe(1);
     expect(panel.recuperados).toBe(1);
+  });
+
+  it("reloads the package and the reference clock when the demo is reset", async () => {
+    const { app } = build();
+    await postJson(app, "/api/citas/CIT-0068/transiciones", {
+      estado: "cancelada",
+      en: "2026-12-17 09:00",
+    });
+    await postJson(app, "/api/ofertas", {
+      citaId: "CIT-0068",
+      pacienteId: "PAC-022",
+      respuesta: "acepta",
+      en: "2026-12-17 09:00",
+    });
+    await app.request("/api/reloj", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ en: "2026-12-17 09:30" }),
+    });
+
+    const reset = await app.request("/api/demo/reinicio", { method: "POST" });
+    const agenda = (await (await app.request("/api/agenda?fecha=2026-12-17")).json()) as AgendaBody;
+    const panel = (await (await app.request("/api/panel")).json()) as { liberados: number; ofertas: unknown[] };
+
+    expect(reset.status).toBe(200);
+    await expect(reset.json()).resolves.toEqual({ en: REFERENCE_AT });
+    expect(agenda.citas).toHaveLength(51);
+    expect(agenda.citas.find((row) => row.id === "CIT-0068")).toMatchObject({
+      estado: "confirmada",
+      origenCitaId: null,
+    });
+    expect(panel).toMatchObject({ liberados: 0, ofertas: [] });
   });
 
   it("marks PAC-052 on the reference day and lists that visit as a reminder", async () => {

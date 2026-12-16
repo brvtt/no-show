@@ -26,6 +26,7 @@ export type StoredAppointment = {
   identifierTypeCode: string;
   status: AppointmentStatus;
   released: boolean;
+  originAppointmentId: string | null;
 };
 
 const PACKAGE_DIR = join(dirname(fileURLToPath(import.meta.url)), "../../data/01_no_show");
@@ -43,7 +44,8 @@ CREATE TABLE appointments (
   patient_id TEXT NOT NULL,
   identifier_type_code TEXT NOT NULL,
   status TEXT NOT NULL,
-  released INTEGER NOT NULL CHECK (released IN (0, 1))
+  released INTEGER NOT NULL CHECK (released IN (0, 1)),
+  origin_appointment_id TEXT
 );
 CREATE TABLE waitlist (
   patient_id TEXT NOT NULL,
@@ -93,6 +95,19 @@ const CATALOGS = [
 
 export function openMemoryDatabase(): DatabaseSync {
   return new DatabaseSync(":memory:");
+}
+
+export function resetPackage(db: DatabaseSync, directory = PACKAGE_DIR): void {
+  db.exec("PRAGMA foreign_keys = OFF");
+  db.exec(`
+    DROP TABLE IF EXISTS offers;
+    DROP TABLE IF EXISTS appointments;
+    DROP TABLE IF EXISTS waitlist;
+    DROP TABLE IF EXISTS attendance;
+    DROP TABLE IF EXISTS centers;
+    DROP TABLE IF EXISTS official_codes;
+  `);
+  loadPackage(db, directory);
 }
 
 export function loadPackage(db: DatabaseSync, directory = PACKAGE_DIR): void {
@@ -174,7 +189,7 @@ export function listAppointments(db: DatabaseSync): StoredAppointment[] {
   return db
     .prepare(
       `SELECT id, starts_at, duration_minutes, professional_id, box, specialty_code,
-              consultation_type_code, patient_id, identifier_type_code, status, released
+              consultation_type_code, patient_id, identifier_type_code, status, released, origin_appointment_id
        FROM appointments
        ORDER BY starts_at, box, id`,
     )
@@ -186,7 +201,7 @@ export function listAppointmentsOn(db: DatabaseSync, date: string): StoredAppoin
   return db
     .prepare(
       `SELECT id, starts_at, duration_minutes, professional_id, box, specialty_code,
-              consultation_type_code, patient_id, identifier_type_code, status, released
+              consultation_type_code, patient_id, identifier_type_code, status, released, origin_appointment_id
        FROM appointments
        WHERE substr(starts_at, 1, 10) = ?
        ORDER BY starts_at, box, id`,
@@ -199,7 +214,7 @@ export function getAppointment(db: DatabaseSync, id: string): StoredAppointment 
   const row = db
     .prepare(
       `SELECT id, starts_at, duration_minutes, professional_id, box, specialty_code,
-              consultation_type_code, patient_id, identifier_type_code, status, released
+              consultation_type_code, patient_id, identifier_type_code, status, released, origin_appointment_id
        FROM appointments
        WHERE id = ?`,
     )
@@ -392,12 +407,14 @@ export function insertRecoveredAppointment(
   db: DatabaseSync,
   id: string,
   appointment: RecoveredAppointment,
+  originAppointmentId: string,
 ): void {
   db.prepare(
     `INSERT INTO appointments (
       id, starts_at, duration_minutes, professional_id, box, specialty_code,
-      consultation_type_code, patient_id, identifier_type_code, status, released
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+      consultation_type_code, patient_id, identifier_type_code, status, released,
+      origin_appointment_id
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
   ).run(
     id,
     appointment.startsAt,
@@ -409,6 +426,7 @@ export function insertRecoveredAppointment(
     appointment.patientId,
     appointment.identifierTypeCode,
     appointment.status,
+    originAppointmentId,
   );
 }
 
@@ -515,6 +533,7 @@ function appointmentFrom(value: unknown): StoredAppointment {
     identifierTypeCode: text(row, "identifier_type_code"),
     status: asStatus(text(row, "status")),
     released: released === 1,
+    originAppointmentId: nullableText(row, "origin_appointment_id"),
   };
 }
 

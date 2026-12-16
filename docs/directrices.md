@@ -84,15 +84,17 @@ Vitest corre el dominio y el router con el mismo lenguaje del proyecto: [Why Vit
 
 La herramienta es de trabajo, no una pieza de marca. Apple reserva la decoración para cuando la función es seria y pide gráficos discretos, controles conocidos y comportamiento predecible. Los tres temas que sirven aquí, tomados de la guía archivada, son claridad, deferencia al contenido y profundidad solo para orientar: [UIKit transition themes](https://developer.apple.com/library/archive/documentation/UserExperience/Conceptual/TransitionGuide/index.html). La guía vigente de layout, tipo, color y feedback está en [layout](https://developer.apple.com/design/human-interface-guidelines/layout), [typography](https://developer.apple.com/design/human-interface-guidelines/typography), [color](https://developer.apple.com/design/human-interface-guidelines/color) y [feedback](https://developer.apple.com/design/human-interface-guidelines/feedback).
 
-Traducción a esta pantalla de escritorio:
+Traducción a esta pantalla:
 
-- El contenido es la agenda del día. Tipografía del sistema (`-apple-system`, `Segoe UI`, sans-serif). Fondo claro, texto oscuro, un solo azul para la acción principal.
-- Sin ilustraciones, gradientes, sombras grandes ni copia de la marca UC CHRISTUS.
+- El contenido es la agenda del día. Tipografía del sistema (`-apple-system`, `Segoe UI`, sans-serif). Fondo claro u oscuro, texto que se lee encima. Azul para confirmar, llegar y atender. Verde para aceptar un cupo.
+- Sin ilustraciones ni copia de la marca UC CHRISTUS. El acceso puede llevar un tinte suave. Una nota flotante puede llevar una sombra corta para separarse del contenido.
 - Cada estado de la cita lleva texto. El color acompaña y no es el único signo.
 - Las acciones imposibles no se ofrecen. Confirmar va antes de marcar llegada, porque esa es la transición legal.
 - El motivo de la oferta y los saltos se leen al lado del cupo, no en otra sección escondida.
-- Secretaria y jefa son dos modos de la misma aplicación, sin login.
-- El diseño de referencia es ancho de escritorio. No se maqueta un sitio móvil.
+- El acceso pide usuario y contraseña y no los comprueba. El perfil abre la pantalla de la secretaria o la de la jefa. El acceso lleva un tinte suave de color.
+- Una acción de la agenda o de una oferta pide confirmación antes de ejecutarse. El error llega en un cuadro, no en una franja de la página.
+- Hay un menú de ajustes: tema claro u oscuro, y reinicio de la demo al paquete.
+- La pantalla se usa en escritorio, portátil, tablet y teléfono. En pantallas angostas las columnas se apilan y la página se desplaza.
 
 ## Seguridad
 

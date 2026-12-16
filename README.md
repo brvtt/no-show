@@ -2,7 +2,7 @@
 
 Agenda ambulatoria para que una secretaria no pierda un cupo cuando alguien cancela con tiempo. Es el caso 1 del desafío técnico de Talento UC CHRISTUS. Los datos de `data/01_no_show/` son ficticios y no se modifican.
 
-Hoy corren las reglas, la API, la pantalla de la secretaria, el panel de la jefa, los recordatorios y los nombres oficiales N°231. Publicar el repositorio y dejar una URL siguen pendientes.
+Hoy corren las reglas, la API, la pantalla de la secretaria, el panel de la jefa, los recordatorios y los nombres oficiales N°231. En la pantalla el nombre es NO-SHOW. Publicar el repositorio y dejar una URL siguen pendientes.
 
 ## Qué pide el desafío y qué hay aquí
 
@@ -38,7 +38,7 @@ El reloj de la demo parte en `2026-12-16 12:00`. No es la hora del computador. L
 
 Comprobación rápida:
 
-En la pantalla: el 16 de diciembre muestra a PAC-052 con «Riesgo de inasistencia» y la especialidad Cardiología, no el código suelto. El código 48 se lee «Psiquiatría Adulto», no «Salud mental». El centro dice Providencia, Metropolitana de Santiago. Los recordatorios salen con la cita más próxima primero. En modo jefa se ven los cupos liberados, los recuperados y el historial de ofertas, sin botones para cambiar la agenda. Una cita atendida no ofrece «No asistió». El 17, con el reloj en `2026-12-17 09:00`, cancelar CIT-0068 libera el cupo y la primera persona es PAC-022. PAC-070 aparece saltado por otro centro, en Ñuñoa.
+En el acceso, cualquier usuario y contraseña sirven. El perfil elige la pantalla y no se comprueba la clave. Ahí también se elige tema claro u oscuro. Cada acción pide confirmación y, si el servidor la rechaza, el aviso sale en un cuadro. En Ajustes está «Reiniciar demo», que vuelve al paquete y al reloj de las 12:00. Como secretaria, el 16 de diciembre y el profesional 01 muestran a PAC-052 con «Riesgo de inasistencia» y la especialidad Cardiología. El código 48 se lee «Psiquiatría Adulto». El centro dice Providencia, Metropolitana de Santiago. Los recordatorios salen con la cita más próxima primero. Un profesional se ve junto; «Todos» pagina el día de a 10. Cerrar sesión y entrar como jefa muestra los cupos liberados, los recuperados y el historial de ofertas, sin botones para cambiar la agenda. Una cita atendida no ofrece «No asistió». El 17, con el reloj en `2026-12-17 09:00`, cancelar CIT-0068 libera el cupo y la primera persona es PAC-022. PAC-070 aparece saltado por otro centro, en Ñuñoa.
 
 La API, sin pantalla:
 
@@ -57,10 +57,11 @@ Pedir `no_asistio` para una cita `atendida` responde 409.
 - Aceptar crea una cita nueva en `confirmada`, con el mismo profesional, box y hora.
 - El orden de la lista es Alta, Media, Baja, luego la fecha de ingreso y el paciente. No es el orden alfabético: Baja iría antes que Media.
 - Con 5.000 personas, un índice por especialidad y centro reduce el conjunto y el dominio ordena ese subconjunto con el mismo criterio. No es un ordenamiento en la pantalla ni un `ORDER BY` que decida la prioridad clínica.
+- El acceso es visual. No hay usuarios ni claves que comprobar. Secretaria y jefa abren pantallas distintas.
 
 ## Qué quedó fuera
 
-Login real, mensajes reales, ficha clínica, cifrado de la base local, WAF, HIPAA, rate limit, Playwright, Docker y una base que sobreviva al reinicio. Los datos son ficticios. El enunciado no pide login. Una imagen Docker fijaría Node 24, pero quien revisa igual tendría que instalar Docker. Lo que evita instalar algo es la URL, y esa se intenta después, con un sí aparte.
+Login real, mensajes reales, ficha clínica, cifrado de la base local, WAF, HIPAA, rate limit, Playwright, Docker y una base que sobreviva al reinicio. La pantalla pide usuario y contraseña, pero cualquier valor entra: el perfil solo elige la vista. Los datos son ficticios. Una imagen Docker fijaría Node 24, pero quien revisa igual tendría que instalar Docker. Lo que evita instalar algo es la URL, y esa se intenta después, con un sí aparte.
 
 ## Cómo se usó la IA
 

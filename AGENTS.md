@@ -26,4 +26,4 @@ Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secr
 
 ## Límites
 
-Playwright, login real, mensajes reales, ficha clínica y una capa hexagonal no entran. El paquete de datos no se reformatea.
+Playwright, login real, mensajes reales, ficha clínica y una capa hexagonal no entran. El acceso de la pantalla no comprueba usuario ni clave. El paquete de datos no se reformatea.

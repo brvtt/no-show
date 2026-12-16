@@ -19,7 +19,7 @@ Pruebas con Vitest. Interfaz con React y Vite, servida por el mismo proceso en p
 
 ## Por qué este caso pide este corte
 
-El problema es una agenda chica y determinista: unas 150 citas, 40 personas en espera, una secretaria y una jefa, sin login y sin sistemas externos. Lo que la revisión mira es que las transiciones y el orden de la lista no fallen, que la pantalla se entienda y que el README diga las decisiones.
+El problema es una agenda chica y determinista: unas 150 citas, 40 personas en espera, una secretaria y una jefa, sin autenticación y sin sistemas externos. La pantalla pide usuario y contraseña solo como acceso visual. Lo que la revisión mira es que las transiciones y el orden de la lista no fallen, que la pantalla se entienda y que el README diga las decisiones.
 
 Eso premia reglas puras con pruebas, un borde HTTP que no confía en el cliente, y una pantalla de escritorio. No premia otro servicio, otra base ni otra capa. Aunque el dominio no estuviera escrito, el corte seguiría siendo este: un lenguaje, pruebas sin servidor, HTTP fino y la base que ya trae Node 24.
 

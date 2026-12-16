@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   DAYS,
   loadAgenda,
@@ -7,6 +7,7 @@ import {
   loadPanel,
   loadReminders,
   recordOffer,
+  resetDemo,
   saveClock,
   transitionAppointment,
   type Appointment,
@@ -16,38 +17,98 @@ import {
   type Day,
   type OfferResponse,
   type Panel,
+  type PanelOffer,
   type Reminder,
 } from "./api.ts";
+import { Dialog } from "./dialog.tsx";
+import { HELP } from "./help.ts";
+import { BellIcon, PersonIcon } from "./icons.tsx";
+import { InfoTip } from "./info-tip.tsx";
 import {
   ACTION_LABEL,
   STATUS_LABEL,
+  appointmentNote,
+  confirmOffer,
+  confirmTransition,
   dayLabel,
+  shortDay,
   dayOf,
   isPrimaryAction,
   offerLabel,
+  professionalLabel,
   skipReason,
   timeOf,
 } from "./labels.ts";
+import { LoginScreen, type Role, type Session } from "./login-screen.tsx";
+import { SettingsMenu } from "./settings-menu.tsx";
+import { useTheme } from "./theme.ts";
 
-type Role = "secretaria" | "jefa";
+const OFFER_PAGE_SIZE = 5;
+
+type Pending =
+  | { kind: "transition"; estado: AppointmentStatus; title: string; body: string }
+  | { kind: "offer"; respuesta: OfferResponse; patientId: string; title: string; body: string }
+  | { kind: "reset"; title: string; body: string };
+
+const PAGE_SIZE = 10;
 
 export function App() {
-  const [role, setRole] = useState<Role>("secretaria");
+  const [session, setSession] = useState<Session | null>(null);
   const [day, setDay] = useState<Day>("2026-12-16");
   const [clock, setClock] = useState("2026-12-16 12:00");
   const [clockDraft, setClockDraft] = useState("2026-12-16 12:00");
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [candidate, setCandidate] = useState<Candidate | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [selectedOfferKey, setSelectedOfferKey] = useState<string | null>(null);
+  const [theme, setTheme] = useTheme();
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [center, setCenter] = useState<CenterLabel | null>(null);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [tick, setTick] = useState(0);
+  const [professionalId, setProfessionalId] = useState("PROF-01");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [offerPage, setOfferPage] = useState(1);
+  const [focusId, setFocusId] = useState<string | null>(null);
 
   const selected = appointments.find((appointment) => appointment.id === selectedId) ?? null;
+  const role = session?.role ?? "secretaria";
+
+  const professionals = useMemo(() => {
+    const ids = [...new Set(appointments.map((appointment) => appointment.profesionalId))];
+    ids.sort();
+    return ids;
+  }, [appointments]);
+
+  const activeProfessional =
+    professionalId === "all" || professionals.includes(professionalId)
+      ? professionalId
+      : (professionals[0] ?? "all");
+
+  const scoped = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return appointments.filter((appointment) => {
+      if (activeProfessional !== "all" && appointment.profesionalId !== activeProfessional) {
+        return false;
+      }
+      if (!needle) {
+        return true;
+      }
+      return [appointment.pacienteId, appointment.id, appointment.especialidad, appointment.box, appointment.profesionalId]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle);
+    });
+  }, [appointments, activeProfessional, query]);
+
+  const pageCount = Math.max(1, Math.ceil(scoped.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const visible = scoped.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   async function refresh(nextDay: Day, keepId: string | null) {
     const agenda = await loadAgenda(nextDay);
@@ -65,6 +126,22 @@ export function App() {
   }
 
   useEffect(() => {
+    setPage(1);
+  }, [day, professionalId, query]);
+
+  useEffect(() => {
+    if (!focusId) {
+      return;
+    }
+    const appointment = appointments.find((item) => item.id === focusId);
+    if (!appointment) {
+      return;
+    }
+    setProfessionalId(appointment.profesionalId);
+    setFocusId(null);
+  }, [focusId, appointments]);
+
+  useEffect(() => {
     let active = true;
     Promise.all([loadPanel(), loadReminders(clock)])
       .then(([panelBody, reminderBody]) => {
@@ -76,7 +153,7 @@ export function App() {
       })
       .catch((reason: unknown) => {
         if (active) {
-          setError(messageOf(reason));
+          setAlertMessage(messageOf(reason));
         }
       });
     return () => {
@@ -86,7 +163,7 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    setError(null);
+    setAlertMessage(null);
     loadClock()
       .then((body) => {
         if (!active) {
@@ -97,7 +174,7 @@ export function App() {
       })
       .catch((reason: unknown) => {
         if (active) {
-          setError(messageOf(reason));
+          setAlertMessage(messageOf(reason));
         }
       });
     return () => {
@@ -107,7 +184,7 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    setError(null);
+    setAlertMessage(null);
     setLoading(true);
     loadAgenda(day)
       .then((body) => {
@@ -123,7 +200,7 @@ export function App() {
       })
       .catch((reason: unknown) => {
         if (active) {
-          setError(messageOf(reason));
+          setAlertMessage(messageOf(reason));
           setLoading(false);
         }
       });
@@ -147,7 +224,7 @@ export function App() {
       .catch((reason: unknown) => {
         if (active) {
           setCandidate(null);
-          setError(messageOf(reason));
+          setAlertMessage(messageOf(reason));
         }
       });
     return () => {
@@ -157,57 +234,218 @@ export function App() {
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
-    setError(null);
+    setAlertMessage(null);
     try {
       await action();
     } catch (reason) {
-      setError(messageOf(reason));
+      setAlertMessage(messageOf(reason));
     } finally {
       setBusy(false);
     }
   }
 
-  const groups = groupByProfessional(appointments);
+  function enter(next: Session) {
+    setSession(next);
+    setDay("2026-12-16");
+    setQuery("");
+    setProfessionalId("PROF-01");
+    setSelectedId(null);
+    setCandidate(null);
+    setSelectedOfferKey(null);
+    setPage(1);
+    setOfferPage(1);
+    setTick((current) => current + 1);
+  }
+
+  const selectedOffer =
+    panel?.ofertas.find((offer) => `${offer.citaId}-${offer.pacienteId}` === selectedOfferKey) ?? null;
+
+  async function applyPending() {
+    const action = pending;
+    setPending(null);
+    if (!action) {
+      return;
+    }
+    if (action.kind === "reset") {
+      await run(async () => {
+        const saved = await resetDemo();
+        setClock(saved.en);
+        setClockDraft(saved.en);
+        setDay("2026-12-16");
+        setSelectedId(null);
+        setCandidate(null);
+        setSelectedOfferKey(null);
+        setQuery("");
+        setProfessionalId("PROF-01");
+        setPage(1);
+        setOfferPage(1);
+        setTick((current) => current + 1);
+        await refresh("2026-12-16", null);
+      });
+      return;
+    }
+    if (!selected) {
+      return;
+    }
+    if (action.kind === "transition") {
+      await run(async () => {
+        try {
+          await transitionAppointment(selected.id, action.estado, clock);
+        } finally {
+          await refresh(day, selected.id);
+        }
+      });
+      return;
+    }
+    await run(async () => {
+      try {
+        await recordOffer({
+          citaId: selected.id,
+          pacienteId: action.patientId,
+          respuesta: action.respuesta,
+          en: clock,
+        });
+      } finally {
+        await refresh(day, selected.id);
+      }
+    });
+  }
+
+  function askTransition(estado: AppointmentStatus) {
+    if (!selected) {
+      return;
+    }
+    const copy = confirmTransition(estado, selected.pacienteId, selected.id);
+    setPending({ kind: "transition", estado, title: copy.title, body: copy.body });
+  }
+
+  function askOffer(respuesta: OfferResponse) {
+    if (!selected || !candidate?.pacienteId) {
+      return;
+    }
+    const copy = confirmOffer(respuesta, candidate.pacienteId, selected.id);
+    setPending({
+      kind: "offer",
+      respuesta,
+      patientId: candidate.pacienteId,
+      title: copy.title,
+      body: copy.body,
+    });
+  }
+
+  function openAppointment(id: string, fechaHora: string | null) {
+    if (fechaHora) {
+      const date = dayOf(fechaHora);
+      if (DAYS.includes(date as Day)) {
+        setDay(date as Day);
+      }
+    }
+    setSelectedOfferKey(null);
+    setSelectedId(id);
+    setQuery("");
+    setFocusId(id);
+  }
+
+  const overlays = (
+    <>
+      {pending ? (
+        <Dialog
+          title={pending.title}
+          tone={pending.kind === "reset" ? "danger" : "default"}
+          confirmLabel={pending.kind === "reset" ? "Reiniciar" : "Confirmar"}
+          onConfirm={() => {
+            void applyPending();
+          }}
+          onClose={() => setPending(null)}
+        >
+          {pending.body}
+        </Dialog>
+      ) : null}
+      {alertMessage ? (
+        <Dialog title="No se pudo completar" onClose={() => setAlertMessage(null)}>
+          {alertMessage}
+        </Dialog>
+      ) : null}
+    </>
+  );
+
+  if (!session) {
+    return (
+      <>
+        <LoginScreen theme={theme} onTheme={setTheme} onEnter={enter} />
+        {overlays}
+      </>
+    );
+  }
+
+  function openReminder(reminder: Reminder) {
+    const date = dayOf(reminder.fechaHora);
+    if (DAYS.includes(date as Day)) {
+      setDay(date as Day);
+    }
+    setSelectedOfferKey(null);
+    setSelectedId(reminder.citaId);
+    setQuery("");
+    setFocusId(reminder.citaId);
+  }
+
+  function selectAppointment(id: string) {
+    setSelectedOfferKey(null);
+    setSelectedId(id);
+  }
 
   return (
-    <main className="app">
-      <header>
-        <h1>Cupos que no se pierden</h1>
-        <p className="lede">Datos ficticios. La regla la decide el servidor.</p>
-        {center ? (
-          <p className="lede">
-            {center.nombre} · {center.comuna}, {center.region}
-          </p>
-        ) : null}
-        <div className="bar">
-          <div className="group">
-            <span>Rol</span>
-            <div className="choices" role="group" aria-label="Rol">
-              <button type="button" aria-pressed={role === "secretaria"} onClick={() => setRole("secretaria")}>
-                Secretaria
+    <main className={`shell ${role}`}>
+      <header className="top">
+        <div>
+          <p className="kicker">Agenda ambulatoria</p>
+          <h1>NO-SHOW</h1>
+          {center ? (
+            <p className="lede">
+              {center.nombre} · {center.comuna}, {center.region}
+            </p>
+          ) : null}
+        </div>
+        <div className="session">
+          <PersonIcon />
+          <span>
+            <strong>{session.username}</strong>
+            <small>{role === "secretaria" ? "Secretaria" : "Jefa del centro"}</small>
+          </span>
+          <SettingsMenu
+            theme={theme}
+            onTheme={setTheme}
+            onReset={() =>
+              setPending({
+                kind: "reset",
+                title: "Reiniciar demo",
+                body: "Se borran las cancelaciones, las ofertas y las citas recuperadas de esta sesión. El reloj vuelve a 2026-12-16 12:00 y los datos quedan como en el paquete.",
+              })
+            }
+          />
+          <button type="button" className="secondary" onClick={() => setSession(null)}>
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <div className="toolbar">
+        <div className="group">
+          <span>Día</span>
+          <div className="choices" role="group" aria-label="Día">
+            {DAYS.map((date) => (
+              <button key={date} type="button" aria-pressed={day === date} onClick={() => setDay(date)}>
+                {dayLabel(date)}
               </button>
-              <button type="button" aria-pressed={role === "jefa"} onClick={() => setRole("jefa")}>
-                Jefa
-              </button>
-            </div>
+            ))}
           </div>
-          <div className="group">
-            <span>Día</span>
-            <div className="choices" role="group" aria-label="Día">
-              {DAYS.map((date) => (
-                <button
-                  key={date}
-                  type="button"
-                  aria-pressed={day === date}
-                  onClick={() => setDay(date)}
-                >
-                  {dayLabel(date)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="group">
-            <span>Reloj de la demo</span>
+        </div>
+        <div className="group">
+          <span className="with-tip">
+            Reloj de la demo
+            <InfoTip label="Qué es el reloj de la demo">{HELP.clock}</InfoTip>
+          </span>
+          {role === "secretaria" ? (
             <form
               className="clock-form"
               onSubmit={(event) => {
@@ -229,112 +467,263 @@ export function App() {
                 Fijar
               </button>
             </form>
-          </div>
+          ) : (
+            <p className="clock-read">{clock}</p>
+          )}
         </div>
-      </header>
+        <label className="group search">
+          Buscar
+          <input
+            aria-label="Buscar cita"
+            placeholder="Paciente, cita o especialidad"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            spellCheck={false}
+          />
+        </label>
+      </div>
 
-      {error ? (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {role === "secretaria" ? <Reminders reminders={reminders} onOpen={openReminder} /> : null}
 
-      <Reminders
-        reminders={reminders}
-        onOpen={(reminder) => {
-          const date = dayOf(reminder.fechaHora);
-          if (DAYS.includes(date as Day)) {
-            setDay(date as Day);
-          }
-          setSelectedId(reminder.citaId);
-        }}
-      />
-
-      <div className="workspace">
-        <div>
-          {loading ? <p className="empty">Cargando la agenda.</p> : null}
-          {groups.map(([professionalId, rows]) => (
-            <section key={professionalId} aria-label={professionalId}>
-              <h2>{professionalId}</h2>
-              {rows.map((appointment) => (
-                <button
-                  key={appointment.id}
-                  type="button"
-                  className="row"
-                  aria-pressed={appointment.id === selectedId}
-                  onClick={() => setSelectedId(appointment.id)}
-                >
-                  <span className="time">{timeOf(appointment.fechaHora)}</span>
-                  <span>{appointment.box}</span>
-                  <span className="who">
-                    <strong>{appointment.pacienteId}</strong>
-                    <small>
-                      {appointment.id} · {appointment.especialidad}
-                    </small>
-                    <small>{appointment.tipoConsulta}</small>
-                    {appointment.riesgo ? <small className="risk">Riesgo de inasistencia</small> : null}
-                  </span>
-                  <span className={`badge ${appointment.estado}`}>{STATUS_LABEL[appointment.estado]}</span>
-                </button>
-              ))}
-            </section>
+      <div className="pros-wrap">
+        <div className="with-tip">
+          <span>Profesionales</span>
+          <InfoTip label="Qué es un profesional">{HELP.professional}</InfoTip>
+        </div>
+        <div className="pros" role="group" aria-label="Profesionales">
+          <button
+            type="button"
+            className="pro"
+            aria-pressed={activeProfessional === "all"}
+            onClick={() => setProfessionalId("all")}
+          >
+            <span>
+              <strong>Todos</strong>
+              <small>El día</small>
+            </span>
+          </button>
+          {professionals.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="pro"
+              aria-pressed={activeProfessional === id}
+              aria-label={`${professionalLabel(id)}, ${id}`}
+              onClick={() => setProfessionalId(id)}
+            >
+              <PersonIcon />
+              <span>
+                <strong>{id.replace(/^PROF-/, "")}</strong>
+                <small>{id}</small>
+              </span>
+            </button>
           ))}
         </div>
+      </div>
 
+      <div className={`workspace ${role}`}>
+        {role === "jefa" ? (
+          <PanelView
+            panel={panel}
+            page={offerPage}
+            selectedKey={selectedOfferKey}
+            onPage={setOfferPage}
+            onSelect={(offer) => {
+              setSelectedOfferKey(`${offer.citaId}-${offer.pacienteId}`);
+              if (offer.fechaHora) {
+                const date = dayOf(offer.fechaHora);
+                if (DAYS.includes(date as Day)) {
+                  setDay(date as Day);
+                }
+              }
+              setSelectedId(offer.citaId);
+              setQuery("");
+              setFocusId(offer.citaId);
+            }}
+          />
+        ) : (
+          <AgendaList
+            loading={loading}
+            visible={visible}
+            total={scoped.length}
+            page={currentPage}
+            pageCount={pageCount}
+            pageSize={PAGE_SIZE}
+            showProfessional={activeProfessional === "all"}
+            selectedId={selectedId}
+            noteOf={(appointment) => appointmentNote(appointment, appointments)}
+            onSelect={selectAppointment}
+            onPage={setPage}
+          />
+        )}
         <div className="side">
-          {role === "jefa" ? <PanelView panel={panel} /> : null}
-          <aside className="detail" aria-live="polite">
-          {selected ? (
-            <Detail
-              appointment={selected}
-              candidate={candidate}
-              role={role}
-              busy={busy}
-              onTransition={(estado) =>
-                run(async () => {
-                  await transitionAppointment(selected.id, estado, clock);
-                  await refresh(day, selected.id);
-                })
-              }
-              onOffer={(respuesta) =>
-                run(async () => {
-                  if (!candidate?.pacienteId) {
-                    return;
-                  }
-                  await recordOffer({
-                    citaId: selected.id,
-                    pacienteId: candidate.pacienteId,
-                    respuesta,
-                    en: clock,
-                  });
-                  await refresh(day, selected.id);
-                })
-              }
+          {role === "jefa" ? (
+            <AgendaList
+              loading={loading}
+              visible={visible}
+              total={scoped.length}
+              page={currentPage}
+              pageCount={pageCount}
+              pageSize={PAGE_SIZE}
+              showProfessional={activeProfessional === "all"}
+              selectedId={selectedId}
+              noteOf={(appointment) => appointmentNote(appointment, appointments)}
+              onSelect={selectAppointment}
+              onPage={setPage}
             />
-          ) : (
-            <p className="empty">Elige una cita para ver el cupo.</p>
-          )}
+          ) : null}
+          <aside className="detail" aria-live="polite">
+            {selectedOffer ? (
+              <OfferDetail
+                offer={selectedOffer}
+                onOpenOrigin={() => setSelectedOfferKey(null)}
+                onOpenRecovered={
+                  selectedOffer.citaRecuperadaId
+                    ? () => openAppointment(selectedOffer.citaRecuperadaId as string, selectedOffer.fechaHora)
+                    : null
+                }
+              />
+            ) : selected ? (
+              <Detail
+                appointment={selected}
+                candidate={candidate}
+                recovered={appointments.find((item) => item.origenCitaId === selected.id) ?? null}
+                role={role}
+                busy={busy}
+                onTransition={askTransition}
+                onOffer={askOffer}
+                onOpenRecovered={(id) => openAppointment(id, selected.fechaHora)}
+              />
+            ) : (
+              <p className="empty">{role === "jefa" ? "Elige una cita o una oferta." : "Elige una cita para ver el cupo."}</p>
+            )}
           </aside>
         </div>
       </div>
+      {overlays}
     </main>
+  );
+}
+
+function AgendaList(props: {
+  loading: boolean;
+  visible: readonly Appointment[];
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+  showProfessional: boolean;
+  selectedId: string | null;
+  noteOf: (appointment: Appointment) => string | null;
+  onSelect: (id: string) => void;
+  onPage: (page: number) => void;
+}) {
+  return (
+    <section className="board" aria-label="Citas">
+      <div className="board-head">
+        <h2 className="with-tip">
+          Citas
+          <InfoTip label="Cómo funcionan las citas y el riesgo">
+            <span>{HELP.states}</span>
+            <span>{HELP.risk}</span>
+          </InfoTip>
+        </h2>
+        <p className="fine">
+          {props.total === 0 ? "Sin citas en esta vista" : `${props.total} ${props.total === 1 ? "cita" : "citas"}`}
+        </p>
+      </div>
+      <div className="list-scroll">
+        {props.loading ? <p className="empty">Cargando la agenda.</p> : null}
+        {!props.loading && props.visible.length === 0 ? <p className="empty">Ninguna cita coincide.</p> : null}
+        {props.visible.map((appointment) => {
+          const note = props.noteOf(appointment);
+          return (
+            <button
+              key={appointment.id}
+              type="button"
+              className={`row ${appointment.estado}`}
+              aria-pressed={appointment.id === props.selectedId}
+              onClick={() => props.onSelect(appointment.id)}
+            >
+              <span className="time">{timeOf(appointment.fechaHora)}</span>
+              <span className="box">Box {appointment.box}</span>
+              <span className="who">
+                <strong>{appointment.pacienteId}</strong>
+                <small>
+                  {appointment.id} · {appointment.especialidad}
+                  {props.showProfessional ? ` · ${professionalLabel(appointment.profesionalId)}` : ""}
+                </small>
+                <small>{appointment.tipoConsulta}</small>
+                {note ? <small className="origin">{note}</small> : null}
+                {appointment.riesgo ? <small className="risk">Riesgo de inasistencia</small> : null}
+              </span>
+              <span className={`badge ${appointment.estado}`}>{STATUS_LABEL[appointment.estado]}</span>
+            </button>
+          );
+        })}
+      </div>
+      <Pager
+        page={props.page}
+        pageCount={props.pageCount}
+        total={props.total}
+        pageSize={props.pageSize}
+        onPage={props.onPage}
+      />
+    </section>
+  );
+}
+
+function Pager(props: {
+  page: number;
+  pageCount: number;
+  total: number;
+  pageSize: number;
+  onPage: (page: number) => void;
+}) {
+  if (props.total <= props.pageSize) {
+    return null;
+  }
+  const start = (props.page - 1) * props.pageSize + 1;
+  const end = Math.min(props.total, props.page * props.pageSize);
+  return (
+    <div className="pager">
+      <button type="button" className="secondary" disabled={props.page <= 1} onClick={() => props.onPage(props.page - 1)}>
+        Anterior
+      </button>
+      <span>
+        {start}–{end} de {props.total}
+      </span>
+      <button
+        type="button"
+        className="secondary"
+        disabled={props.page >= props.pageCount}
+        onClick={() => props.onPage(props.page + 1)}
+      >
+        Siguiente
+      </button>
+    </div>
   );
 }
 
 function Detail(props: {
   appointment: Appointment;
   candidate: Candidate | null;
+  recovered: Appointment | null;
   role: Role;
   busy: boolean;
   onTransition: (estado: AppointmentStatus) => void;
   onOffer: (respuesta: OfferResponse) => void;
+  onOpenRecovered: (id: string) => void;
 }) {
-  const { appointment, candidate, role, busy } = props;
+  const { appointment, candidate, recovered, role, busy } = props;
   const canOperate = role === "secretaria";
   return (
     <>
+      <p className="kicker">
+        <PersonIcon /> {professionalLabel(appointment.profesionalId)}
+      </p>
       <h3>
-        {timeOf(appointment.fechaHora)} · {appointment.box}
+        {timeOf(appointment.fechaHora)} · Box {appointment.box}
       </h3>
       <p>
         {appointment.pacienteId} · {appointment.id}
@@ -343,6 +732,12 @@ function Detail(props: {
         <br />
         {STATUS_LABEL[appointment.estado]}
         {appointment.riesgo ? " · Riesgo de inasistencia" : ""}
+        {appointment.origenCitaId ? (
+          <>
+            <br />
+            <span className="origin">Recuperada de {appointment.origenCitaId}</span>
+          </>
+        ) : null}
       </p>
       {canOperate && appointment.acciones.length > 0 ? (
         <div className="actions">
@@ -360,7 +755,10 @@ function Detail(props: {
         </div>
       ) : null}
       {role === "jefa" ? <p className="empty">Modo jefa: la agenda se consulta, no se modifica.</p> : null}
-      {appointment.liberado ? (
+      {recovered ? (
+        <RecoveredNote appointment={recovered} onOpen={() => props.onOpenRecovered(recovered.id)} />
+      ) : null}
+      {appointment.liberado && !recovered ? (
         <CandidateBlock
           candidate={candidate}
           specialty={appointment.especialidad}
@@ -386,7 +784,10 @@ function CandidateBlock(props: {
   }
   return (
     <>
-      <h4>Siguiente persona</h4>
+      <h4 className="with-tip">
+        Siguiente persona
+        <InfoTip label="Qué es una oferta">{HELP.offer}</InfoTip>
+      </h4>
       {candidate.pacienteId ? (
         <p>
           {candidate.pacienteId} · {candidate.prioridad}
@@ -413,7 +814,7 @@ function CandidateBlock(props: {
       ) : null}
       {canOperate && candidate.pacienteId ? (
         <div className="actions">
-          <button className="primary" type="button" disabled={busy} onClick={() => props.onOffer("acepta")}>
+          <button className="positive" type="button" disabled={busy} onClick={() => props.onOffer("acepta")}>
             Acepta
           </button>
           <button className="secondary" type="button" disabled={busy} onClick={() => props.onOffer("rechaza")}>
@@ -431,26 +832,25 @@ function CandidateBlock(props: {
 function Reminders(props: { reminders: readonly Reminder[]; onOpen: (reminder: Reminder) => void }) {
   return (
     <section className="reminders" aria-label="Recordatorios">
-      <h2>Recordatorios</h2>
+      <div className="with-tip">
+        <h2>
+          <BellIcon /> Recordatorios
+        </h2>
+        <InfoTip label="Qué es un recordatorio">{HELP.reminder}</InfoTip>
+      </div>
       {props.reminders.length === 0 ? (
         <p className="empty">No hay recordatorios a esta hora.</p>
       ) : (
-        <div className="scroll">
+        <div className="reminder-row">
           {props.reminders.map((reminder) => (
-            <button
-              key={reminder.citaId}
-              type="button"
-              className="reminder"
-              onClick={() => props.onOpen(reminder)}
-            >
+            <button key={reminder.citaId} type="button" className="reminder" onClick={() => props.onOpen(reminder)}>
               <span className="time">{timeOf(reminder.fechaHora)}</span>
               <span className="who">
                 <strong>{reminder.pacienteId}</strong>
                 <small>
-                  {dayOf(reminder.fechaHora)} · {reminder.citaId} · {reminder.especialidad}
+                  {shortDay(dayOf(reminder.fechaHora))} · {reminder.especialidad}
                 </small>
               </span>
-              <span className={`badge ${reminder.estado}`}>{STATUS_LABEL[reminder.estado]}</span>
             </button>
           ))}
         </div>
@@ -459,55 +859,144 @@ function Reminders(props: { reminders: readonly Reminder[]; onOpen: (reminder: R
   );
 }
 
-function PanelView(props: { panel: Panel | null }) {
-  const panel = props.panel;
+function RecoveredNote(props: { appointment: Appointment; onOpen: () => void }) {
   return (
-    <section className="detail" aria-label="Panel">
-      <h3>Panel</h3>
+    <>
+      <h4>Cupo recuperado</h4>
+      <p>
+        {props.appointment.pacienteId} quedó en {props.appointment.id}, confirmada, con el mismo profesional, box y hora.
+        Esta oferta ya no se puede responder.
+      </p>
+      <button type="button" className="secondary" onClick={props.onOpen}>
+        Ver cita recuperada
+      </button>
+    </>
+  );
+}
+
+function OfferDetail(props: {
+  offer: PanelOffer;
+  onOpenOrigin: () => void;
+  onOpenRecovered: (() => void) | null;
+}) {
+  const responseClass = props.offer.respuesta ?? "pendiente";
+  return (
+    <>
+      <p className="kicker">Oferta</p>
+      <h3>{props.offer.pacienteId}</h3>
+      <p>
+        {props.offer.citaId}
+        {props.offer.fechaHora ? ` · ${timeOf(props.offer.fechaHora)}` : ""}
+        <br />
+        <span className={`badge ${responseClass}`}>{offerLabel(props.offer.respuesta)}</span>
+        {props.offer.en ? ` · ${props.offer.en}` : ""}
+      </p>
+      <p className="fine">A quién se ofreció el cupo, cuándo y qué respondió. Una respuesta escrita no se cambia.</p>
+      {props.offer.citaRecuperadaId ? (
+        <p className="origin">La cita recuperada es {props.offer.citaRecuperadaId}.</p>
+      ) : null}
+      <div className="actions">
+        <button type="button" className="secondary" onClick={props.onOpenOrigin}>
+          Ver cita original
+        </button>
+        {props.onOpenRecovered ? (
+          <button type="button" className="primary" onClick={props.onOpenRecovered}>
+            Ver cita recuperada
+          </button>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+function PanelView(props: {
+  panel: Panel | null;
+  page: number;
+  selectedKey: string | null;
+  onPage: (page: number) => void;
+  onSelect: (offer: PanelOffer) => void;
+}) {
+  const panel = props.panel;
+  const offers = panel?.ofertas ?? [];
+  const pageCount = Math.max(1, Math.ceil(offers.length / OFFER_PAGE_SIZE));
+  const currentPage = Math.min(props.page, pageCount);
+  const visible = offers.slice((currentPage - 1) * OFFER_PAGE_SIZE, currentPage * OFFER_PAGE_SIZE);
+
+  return (
+    <section className="panel" aria-label="Panel">
+      <div className="board-head">
+        <h2>Panel</h2>
+        <p className="fine">Lo que pasó con los cupos en esta sesión.</p>
+      </div>
       {panel ? (
         <>
           <div className="counts">
-            <p>
+            <article className="metric liberated">
+              <div className="with-tip">
+                <span>Liberados</span>
+                <InfoTip label="Qué es un cupo liberado">{HELP.liberated}</InfoTip>
+              </div>
               <strong>{panel.liberados}</strong>
-              <span>Liberados</span>
-            </p>
-            <p>
+              <p>Cancelación con 60 minutos o más.</p>
+            </article>
+            <article className="metric recovered">
+              <div className="with-tip">
+                <span>Recuperados</span>
+                <InfoTip label="Qué es un cupo recuperado" align="end">
+                  {HELP.recovered}
+                </InfoTip>
+              </div>
               <strong>{panel.recuperados}</strong>
-              <span>Recuperados</span>
-            </p>
+              <p>Oferta aceptada, misma hora y box.</p>
+            </article>
           </div>
-          <h4>Historial de ofertas</h4>
-          {panel.ofertas.length === 0 ? (
-            <p className="empty">Sin ofertas registradas.</p>
+          <div className="section-head">
+            <h3 className="with-tip">
+              Ofertas
+              <InfoTip label="Qué es una oferta">{HELP.offer}</InfoTip>
+            </h3>
+            <p className="fine">A quién, cuándo y qué respondió.</p>
+          </div>
+          {offers.length === 0 ? (
+            <p className="empty">Sin ofertas registradas. Mirar a la siguiente persona no escribe una oferta.</p>
           ) : (
-            <ul className="scroll">
-              {panel.ofertas.map((offer) => (
-                <li key={`${offer.citaId}-${offer.pacienteId}`}>
-                  {offer.citaId} · {offer.pacienteId} · {offerLabel(offer.respuesta)}
-                  {offer.en ? ` · ${offer.en}` : ""}
-                </li>
-              ))}
-            </ul>
+            <div className="offer-list">
+              {visible.map((offer) => {
+                const key = `${offer.citaId}-${offer.pacienteId}`;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`offer-card ${offer.respuesta ?? "pendiente"}`}
+                    aria-pressed={key === props.selectedKey}
+                    onClick={() => props.onSelect(offer)}
+                  >
+                    <strong>{offer.pacienteId}</strong>
+                    <span>
+                      {offer.citaId} · {offerLabel(offer.respuesta)}
+                    </span>
+                    <small>
+                      {offer.en ?? "Sin hora"}
+                      {offer.citaRecuperadaId ? ` · ${offer.citaRecuperadaId}` : ""}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
           )}
+          <Pager
+            page={currentPage}
+            pageCount={pageCount}
+            total={offers.length}
+            pageSize={OFFER_PAGE_SIZE}
+            onPage={props.onPage}
+          />
         </>
       ) : (
         <p className="empty">Cargando el panel.</p>
       )}
     </section>
   );
-}
-
-function groupByProfessional(appointments: readonly Appointment[]): [string, Appointment[]][] {
-  const groups = new Map<string, Appointment[]>();
-  for (const appointment of appointments) {
-    const rows = groups.get(appointment.profesionalId);
-    if (rows) {
-      rows.push(appointment);
-    } else {
-      groups.set(appointment.profesionalId, [appointment]);
-    }
-  }
-  return [...groups.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
 }
 
 function messageOf(reason: unknown): string {

@@ -26,6 +26,7 @@ export type Appointment = {
   riesgo: boolean;
   liberado: boolean;
   acciones: AppointmentStatus[];
+  origenCitaId: string | null;
 };
 
 export type CenterLabel = {
@@ -98,6 +99,8 @@ export type PanelOffer = {
   pacienteId: string;
   respuesta: OfferResponse | null;
   en: string | null;
+  fechaHora: string | null;
+  citaRecuperadaId: string | null;
 };
 
 export type Panel = {
@@ -124,6 +127,10 @@ export function transitionAppointment(
 
 export function loadCandidate(id: string, en: string): Promise<Candidate> {
   return requestJson(`/api/citas/${id}/siguiente?en=${encodeURIComponent(en)}`);
+}
+
+export function resetDemo(): Promise<{ en: string }> {
+  return requestJson("/api/demo/reinicio", { method: "POST" });
 }
 
 export function recordOffer(input: {

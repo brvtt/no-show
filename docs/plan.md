@@ -41,7 +41,7 @@ Si al final sobra tiempo se puede agregar sin cambiar las reglas:
 
 El enunciado los deja fuera. No son un plus:
 
-- Login real. Alcanza con actuar como secretaria o como jefa.
+- Login real, con usuarios y claves comprobadas. La pantalla tiene un acceso visual: cualquier usuario y contraseña, y el perfil elige secretaria o jefa. No hay autenticación.
 - Envío real de llamadas o mensajes. El recordatorio es una lista, no un SMS.
 - Integración con la ficha clínica.
 - Datos reales de pacientes.
@@ -123,7 +123,7 @@ Objetivo: operar el día.
 - Marca de riesgo en la agenda del 16-12, incluida PAC-052.
 - Elegir el día entre el 16, el 17 y el 18 de diciembre de 2026.
 - Control del reloj de la demo, partiendo en la fecha de referencia. La ventana de riesgo no se mueve con ese reloj: sigue anclada al 16-12-2026.
-- Cambio de rol entre secretaria y jefa, sin login.
+- Acceso visual: usuario, contraseña y perfil. No comprueba la clave. Cada perfil abre su pantalla.
 
 ### 4. Lo que suma, dentro del producto
 
@@ -204,7 +204,7 @@ Estas quedan fijas para implementar. Reabrir una exige anotarla en `docs/proceso
 9. Recordatorio: citas futuras en `agendada` o `confirmada` de pacientes con riesgo, primero la hora más próxima y después `paciente_id`.
 10. El panel cuenta liberados y recuperados por separado. Un cupo recuperado sigue contando como liberado. El historial lista todas las ofertas.
 11. Respuestas HTTP: 400 cuerpo inválido, 404 cita u oferta desconocida, 409 transición ilegal, oferta ya respondida o persona no elegible. El 500 no lleva stack. El JSON de error es `{ "error": "..." }`.
-12. La UI usa tipografía del sistema, fondo claro, un azul de acción y texto en cada estado. Secretaria y jefa son dos modos. El ancho de referencia es escritorio.
+12. La UI se llama NO-SHOW. Tipografía del sistema, fondo claro u oscuro, azul para la acción de la cita, verde para aceptar el cupo, y texto en cada estado. El acceso pide usuario y contraseña y no los comprueba: el perfil abre la pantalla de la secretaria o la de la jefa. Cada acción pide confirmación. Si el servidor la rechaza, el aviso sale en un cuadro. Aceptar un cupo crea una cita nueva y la liga a la cancelada; esa oferta ya no se responde. Ajustes cambia el tema y reinicia la demo al paquete y al reloj de las 12:00. La agenda cabe en el alto de la ventana en escritorio; un profesional se ve junto y el día completo se pagina de a 10. En tablet y teléfono las columnas se apilan. Un icono explica profesional, recordatorio, riesgo, reloj, liberado, recuperado y oferta.
 13. Seguridad del incremento 2: SQL parametrizado, validación por lista, límite de cuerpo, cabeceras mínimas, sin CORS, sin `.env` ni base generada en git, log sin cuerpo.
 14. Playwright, Testing Library, Zod, rate limit y bitácora general de estados quedan fuera de la construcción inicial. El rate limit se reconsidera solo al desplegar.
 
@@ -214,11 +214,12 @@ La hora de la operación viaja como `en` con el formato `AAAA-MM-DD HH:mm`. Si n
 
 | Método y ruta | Uso |
 | --- | --- |
-| `GET /api/agenda?fecha=2026-12-16` | Citas del día con profesional, box, estado, código N°231, nombre oficial y marca de riesgo. Incluye el centro con región y comuna oficiales. |
+| `GET /api/agenda?fecha=2026-12-16` | Citas del día con profesional, box, estado, código N°231, nombre oficial, marca de riesgo y `origenCitaId` cuando la cita nació de un cupo recuperado. Incluye el centro con región y comuna oficiales. |
 | `POST /api/citas/:id/transiciones` | Cuerpo `{ "estado", "en" }`. Aplica R1 y, si cancela, R2. |
 | `GET /api/citas/:id/siguiente?en=` | Siguiente persona elegible, motivo y a quién se saltó. Si el salto es de otro centro, trae su comuna y región. Vacío si el cupo no está liberado o no hay elegibles. |
 | `POST /api/ofertas` | Cuerpo `{ "citaId", "pacienteId", "respuesta", "en" }`. `respuesta` es `acepta`, `rechaza` o `no_contesta`. |
-| `GET /api/panel` | Totales de liberados y recuperados, más el historial de ofertas. |
+| `GET /api/panel` | Totales de liberados y recuperados, más el historial de ofertas. Cada oferta trae la hora de la cita y, si fue aceptada, el id de la cita recuperada. |
+| `POST /api/demo/reinicio` | Vuelve a cargar el paquete y deja el reloj en 2026-12-16 12:00. |
 | `GET /api/recordatorios?en=` | Lista priorizada de recordatorios. |
 | `GET /api/reloj` y `PUT /api/reloj` | Leer y mover el reloj de la demo. |
 

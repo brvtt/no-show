@@ -15,6 +15,7 @@ import {
   nextAppointmentId,
   officialLabel,
   persistSlotOffers,
+  resetPackage,
   saveTransition,
   transaction,
   waitlistCenterId,
@@ -23,7 +24,7 @@ import {
 import type { DatabaseSync } from "node:sqlite";
 import { listReminders } from "../domain/reminders.ts";
 import { hasNoShowRisk } from "../domain/risk.ts";
-import { assertDate, toEpochMinutes } from "../domain/time.ts";
+import { assertDate, REFERENCE_AT, toEpochMinutes } from "../domain/time.ts";
 import { legalTargets, transitionAppointment } from "../domain/transition.ts";
 import {
   AGENDA_CENTER_ID,
@@ -146,6 +147,7 @@ export function createApp(dependencies: Dependencies): Hono {
       }),
       liberado: appointment.released,
       acciones: legalTargets(appointment.status),
+      origenCitaId: appointment.originAppointmentId,
     }));
     return context.json({ citas, centro: centerJson(db, AGENDA_CENTER_ID) });
   });
@@ -206,7 +208,7 @@ export function createApp(dependencies: Dependencies): Hono {
       persistSlotOffers(db, appointment.id, before, result.offers);
       if (result.recoveredAppointment) {
         recoveredId = nextAppointmentId(db);
-        insertRecoveredAppointment(db, recoveredId, result.recoveredAppointment);
+        insertRecoveredAppointment(db, recoveredId, result.recoveredAppointment, appointment.id);
       }
     });
     return context.json({
@@ -226,12 +228,28 @@ export function createApp(dependencies: Dependencies): Hono {
     });
   });
 
+  app.post("/api/demo/reinicio", (context) => {
+    resetPackage(db);
+    clock.set(REFERENCE_AT);
+    return context.json({ en: clock.now() });
+  });
+
   app.get("/api/panel", (context) => {
+    const appointments = listAppointments(db);
+    const recoveredByOrigin = new Map<string, string>();
+    for (const row of appointments) {
+      if (row.originAppointmentId) {
+        recoveredByOrigin.set(row.originAppointmentId, row.id);
+      }
+    }
+    const byId = new Map(appointments.map((row) => [row.id, row]));
     const ofertas = listOffers(db).map((offer) => ({
       citaId: offer.appointmentId,
       pacienteId: offer.patientId,
       respuesta: offer.response,
       en: offer.at,
+      fechaHora: byId.get(offer.appointmentId)?.startsAt ?? null,
+      citaRecuperadaId: offer.response === "acepta" ? (recoveredByOrigin.get(offer.appointmentId) ?? null) : null,
     }));
     return context.json({
       liberados: countReleased(db),

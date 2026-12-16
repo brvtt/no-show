@@ -250,3 +250,65 @@ El README ya tenía las decisiones, el orden de las 5.000 personas, lo que qued�
 No se publicó ni se desplegó. Eso sigue pidiendo un sí.
 
 Se ejecutó `npm audit --audit-level=high`: 0 vulnerabilidades. El proceso del puerto 3000 respondió 200 a la página, al JavaScript, a la hoja de estilo y a la agenda. En el navegador, `http://127.0.0.1:3000/` mostró la pantalla construida: Providencia, Cardiología, Psiquiatría Adulto y el panel de la jefa. Esa base ya tenía la cancelación de CIT-0068, así que el panel marcaba 1 liberado y 0 recuperados. Sin `node_modules`, `dist` ni `.git`, la carpeta mide 0,45 MB.
+
+## 2026-12-16 — Pantalla NO-SHOW, acceso visual y lectura de las reglas
+
+La persona que postula pidió un acceso que se parezca a un sistema real, pantallas separadas por perfil, una agenda que quepa en la ventana, el nombre NO-SHOW, profesionales reconocibles y una explicación visible de recordatorio, liberado, recuperado y oferta.
+
+Decisión: el acceso no autentica. Pide usuario y contraseña, exige que ambos tengan texto y no los comprueba ni los guarda. El perfil abre la pantalla de la secretaria o la de la jefa. Cada entrada vuelve al 16 de diciembre y al profesional 01. Cerrar sesión vuelve al acceso. La jefa no mueve el reloj ni ve botones de la agenda. La secretaria no ve el panel.
+
+La agenda queda fija en el alto de la ventana. Cada profesional se elige con un icono de persona. «Todos» pagina el día de a 10. La búsqueda filtra paciente, cita o especialidad dentro de esa vista. Un icono abre la regla de profesional, recordatorio, riesgo, reloj, estados, liberado, recuperado y oferta. Oferta se explica como a quién, cuándo y qué respondió.
+
+No se instaló nada. No se publicó ni se desplegó. La API no cambió.
+
+Se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 6 archivos, 39 pruebas, todas pasaron. Duración 168 ms. Código de salida 0.
+
+```
+npm run typecheck
+```
+
+`tsc --noEmit`. Sin errores. Código de salida 0.
+
+```
+npm run build
+```
+
+Vite v8.4.4. Salió `dist/index.html`, `dist/assets/index-32LkKt3k.css` (7.66 kB) y `dist/assets/index-CwQIwYKP.js` (238.14 kB). Código de salida 0. Este build incluye que cada entrada vuelva al 16. El `tsc --noEmit` de después de ese ajuste también salió sin errores.
+
+En el navegador, `http://localhost:5173/`, antes de fijar el día 16 como inicio de cada entrada: el acceso se llama NO-SHOW y Entrar sigue deshabilitado hasta escribir usuario y contraseña. Como secretaria, el profesional 01 del 16 muestra a PAC-052 con riesgo y los botones Confirmar, Cancelar y No asistió. Una cita atendida no ofrece acciones. El icono de recordatorio explica que no se envía un mensaje. Pulsar el recordatorio de PAC-209 abre el 17, el profesional 03 y esa cita. «Todos» pagina 1–10 de 51 y la siguiente página es 11–20, donde está CIT-0068. Como jefa, el panel explica liberados, recuperados y ofertas, el reloj no se edita y no hay botones de la agenda. El proceso del puerto 3000 sirve la pantalla construida.
+
+## 2026-12-16 — Confirmación, cita recuperada, ajustes y pantallas angostas
+
+La persona que postula pidió que un botón no actúe al primer toque, que el error salga en un cuadro, que aceptar un cupo esconda Acepta / Rechaza / No contesta, que la cita nueva se pueda seguir desde la cancelada, color en el panel de la jefa, un menú con tema oscuro y reinicio de la demo, y que la pantalla sirva en escritorio, portátil, tablet y teléfono.
+
+Decisión: confirmar abre un cuadro y Volver no escribe. El error usa el mismo cuadro. Aceptar guarda el id de la cita cancelada en la cita nueva (`origenCitaId`). El panel pinta liberados y recuperados y cada oferta se abre a la derecha. Ajustes guarda el tema en el navegador y `POST /api/demo/reinicio` vuelve a cargar el paquete y el reloj de las 12:00. Bajo 860 px las columnas se apilan y la página se desplaza.
+
+No se instaló nada. No se publicó ni se desplegó.
+
+Se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 6 archivos, 40 pruebas, todas pasaron. Duración 162 ms. Código de salida 0. La prueba nueva comprueba `origenCitaId` al aceptar y que el reinicio deja CIT-0068 confirmada, 51 citas el 17 y el panel en cero.
+
+```
+npm run typecheck
+```
+
+`tsc --noEmit`. Sin errores. Código de salida 0.
+
+```
+npm run build
+```
+
+Vite v8.4.4. Salió `dist/index.html`, `dist/assets/index-n170ynBM.css` (10.97 kB) y `dist/assets/index-B0YiI6vi.js` (246.22 kB). Código de salida 0.
+
+En el navegador, `http://localhost:5173/`: el acceso tiene tinte azul y verde y el tema oscuro. Como secretaria, Cancelar abre el cuadro y Volver deja CIT-0068 confirmada; Confirmar la cancela. Con el reloj en 2026-12-17 09:00, un segundo Acepta muestra el cuadro «La oferta ya fue respondida». Al refrescar, PAC-200 queda «Recuperada en CIT-0154» y ya no ofrece Acepta, Rechaza ni No contesta. PAC-022 en CIT-0154 dice «Recuperada de CIT-0068». Como jefa, el panel muestra 1 liberado y 1 recuperado, la oferta se pulsa y el detalle sale a la derecha, sin botones de la agenda. Ajustes cambia a oscuro y «Reiniciar demo» vuelve al paquete: reloj 2026-12-16 12:00, panel en cero y CIT-0068 confirmada. Se miró el encuadre en 1920, 1024, 768 y 390 px: en 768 y 390 las columnas se apilan y la lista sigue visible. La demo quedó reiniciada.
