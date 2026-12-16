@@ -29,7 +29,11 @@ Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa
 │   ├── directrices.md
 │   ├── plan.md
 │   ├── proceso.md
-│   └── estructura.md
+│   ├── estructura.md
+│   └── arquitectura/          # stack elegido, dibujo HTML y PDF
+│       ├── stack.md
+│       ├── arquitectura.html
+│       └── arquitectura.pdf
 └── src/
     ├── server.ts             # un proceso: API y, en producción, la interfaz ya construida
     ├── domain/               # reglas puras y sus pruebas
@@ -38,7 +42,7 @@ Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa
     └── web/                  # pantalla de la secretaria y de la jefa
 ```
 
-`src/` todavía no existe. Se crea en el incremento 1, con `domain` primero. El resto aparece en el incremento que lo necesita, no antes.
+`src/domain` existe desde el incremento 1. `api`, `db`, `web` y `server.ts` aparecen en el incremento que los necesita, no antes.
 
 ## Qué va en cada lugar
 

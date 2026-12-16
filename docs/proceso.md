@@ -122,3 +122,29 @@ npm run typecheck
 `tsc --noEmit`. Sin errores. Código de salida 0.
 
 El incremento 2 no está empezado.
+
+## 2026-12-16 — Auditoría del stack, antes de seguir
+
+Tres lecturas en paralelo, antes de abrir el incremento 2. Las tres mantienen el stack: TypeScript, Hono, `node:sqlite`, React y Vite, en un solo proceso. Python con FastAPI y Next.js se vuelven a descartar. El motivo que decide no es que la interfaz de Python sea pobre: es que el dominio ya está probado y que la regla no debe vivir en la pantalla.
+
+No se cambia una regla cerrada. Quedan frases por alinear, y se anotan para no implementarlas al revés:
+
+- «Ofertas solo de inserción» pierde frente a la decisión 5. La respuesta vacía se completa una sola vez. Una respuesta escrita no se toca.
+- La respuesta de las 5.000 personas es un filtro por especialidad y centro, y el mismo orden del dominio sobre ese subconjunto. No es un `ORDER BY` que decida la prioridad.
+- Con solo el historial hay 10 pacientes en riesgo. Al sumar la agenda entra PAC-239. Manda la decisión 8.
+
+No se adopta sacar de la lista a quien ya aceptó otro cupo, ni trabar el reloj para que solo avance. Eso sería una regla nueva.
+
+Se comprobó de nuevo `node:sqlite` en Node v24.21.0: abrió una base en memoria y en esa salida no hubo aviso de módulo experimental. Hono 5.0.3 no exporta un servidor de Node. Para escuchar se usará un puente con `node:http`, no un paquete nuevo, mientras alcance.
+
+La decisión y el dibujo quedaron en `docs/arquitectura/`: `stack.md`, `arquitectura.html` y `arquitectura.pdf`. El PDF se generó con Chrome headless desde el HTML: 4 páginas, 104200 bytes, cabecera `%PDF-1.4`. El HTML se abrió en el navegador en `http://127.0.0.1:8765/arquitectura.html`: se vio el arranque y, al pulsar «Registrar respuesta», el flujo de la oferta. No se instaló nada. No se publicó nada. El incremento 2 sigue sin empezar.
+
+## 2026-12-16 — Diagrama y pregunta de stack sin contar el avance
+
+El HTML de arquitectura se rehízo como diagrama: módulos, flechas y la máquina de estados. Los flujos se recorren con los botones. Se abrió en el navegador, se avanzó el arranque y se pulsó «Ofrecer»: la llamada va de la pantalla a la API y Datos queda marcado como que no escribe.
+
+Sin contar el código ya escrito, el núcleo sigue siendo el mejor corte para este caso: TypeScript, Vitest, Hono y SQLite en un proceso Node. La única pieza que se reconsideraría es React con Vite, porque la pantalla de la secretaria no necesita un cliente aparte. No se cambia: el plan sigue con esa interfaz. Python y Next.js siguen descartados.
+
+## 2026-12-16 — Diagrama por cajas y stack confirmado
+
+Se redibujó `docs/arquitectura/arquitectura.html` como diagrama de contenedores: límite naranja del proceso, color por tipo y flechas con nombre. Al pulsar una caja, el panel dice qué hace y qué no hace. Los flujos y la máquina de estados siguen, y también escriben en ese panel. La decisión de stack quedó anotada en `docs/arquitectura/stack.md`, incluida la de mantener React después de mirarlo como si el dominio no existiera.

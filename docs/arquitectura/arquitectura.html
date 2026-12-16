@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arquitectura — cupos que no se pierden</title>
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --paper: #f4f7fb;
+      --card: #ffffff;
+      --orange: #e8943a;
+      --orange-ink: #9a3412;
+      --navy: #1e3a5f;
+      --blue: #2f6fed;
+      --purple: #6d4aff;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #059669;
+      --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 400 16px/1.45 "Segoe UI", -apple-system, sans-serif;
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+    h1 { font-size: 28px; font-weight: 650; margin: 0 0 6px; letter-spacing: -0.03em; }
+    .lead { margin: 0 0 14px; color: var(--muted); max-width: 62ch; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px 18px; margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+    .sw.line { width: 22px; height: 0; border-top: 2.5px solid var(--navy); border-radius: 0; }
+    .sw.dash { width: 22px; height: 0; border-top: 2.5px dashed var(--amber); border-radius: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    button.tab, button.step {
+      font: 600 13px/1 "Segoe UI", sans-serif;
+      color: var(--navy);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button.tab[aria-selected="true"], button.step[aria-pressed="true"] {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+    .scroller { overflow-x: auto; padding-bottom: 4px; }
+    .canvas {
+      position: relative;
+      width: 1120px;
+      height: 640px;
+      margin: 0 auto;
+    }
+    .boundary {
+      position: absolute;
+      left: 196px; top: 16px; width: 724px; height: 600px;
+      border: 3px solid var(--orange);
+      border-radius: 28px;
+      background: rgba(232, 148, 58, 0.06);
+      pointer-events: none;
+    }
+    .boundary b {
+      position: absolute;
+      left: 0; right: 0; bottom: 16px;
+      text-align: center;
+      color: var(--orange-ink);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    svg.wires { position: absolute; inset: 0; width: 1120px; height: 640px; pointer-events: none; }
+    .wire { fill: none; stroke: #b6c3d4; stroke-width: 1.8; }
+    .wire.on { stroke: var(--navy); stroke-width: 2.6; }
+    .tag { font: 600 11px "Segoe UI", sans-serif; fill: var(--muted); }
+    .tile {
+      position: absolute;
+      width: 148px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+      color: var(--ink);
+      font: inherit;
+    }
+    .tile:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; border-radius: 16px; }
+    .glyph {
+      width: 84px; height: 84px; margin: 0 auto 8px;
+      border-radius: 18px;
+      display: grid; place-items: center;
+      color: white;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+    }
+    .tile strong { display: block; font-size: 15px; font-weight: 700; }
+    .tile small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .tile.selected .glyph { box-shadow: 0 0 0 4px white, 0 0 0 7px currentColor, 0 10px 22px rgba(15, 23, 42, 0.14); }
+    .tile.hot .glyph { transform: translateY(-2px); }
+    .tile[data-id="persona"] { color: var(--navy); }
+    .tile[data-id="web"] { color: var(--blue); }
+    .tile[data-id="api"] { color: var(--purple); }
+    .tile[data-id="domain"] { color: var(--teal); }
+    .tile[data-id="reloj"] { color: var(--amber); }
+    .tile[data-id="db"] { color: var(--green); }
+    .tile[data-id="csv"] { color: #b45309; }
+    .tile[data-id="persona"] .glyph { background: var(--navy); }
+    .tile[data-id="web"] .glyph { background: var(--blue); }
+    .tile[data-id="api"] .glyph { background: var(--purple); }
+    .tile[data-id="domain"] .glyph { background: var(--teal); }
+    .tile[data-id="reloj"] .glyph { background: var(--amber); }
+    .tile[data-id="db"] .glyph { background: linear-gradient(#34d399, #047857); border-radius: 42px / 16px; height: 96px; }
+    .tile[data-id="csv"] .glyph { background: #f6c445; color: #92400e; }
+    .tile.quiet .glyph { box-shadow: 0 0 0 3px white, 0 0 0 6px var(--amber); }
+    .tile.side {
+      width: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      text-align: right;
+    }
+    .tile.side .glyph { margin: 0; flex: 0 0 auto; }
+    .panel {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .kicker {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple);
+    }
+    .panel h2 { margin: 4px 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .panel p { margin: 0 0 12px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .cols h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .cols ul { margin: 0 0 12px; padding-left: 18px; }
+    .cols li { margin: 3px 0; }
+    h2.section { font-size: 20px; font-weight: 700; margin: 32px 0 6px; }
+    .states { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    button.state {
+      font: 650 14px/1 "Segoe UI", sans-serif;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      background: white;
+      border: 2px solid var(--line);
+      color: var(--ink);
+    }
+    button.state[data-kind="open"] { border-color: #bfdbfe; }
+    button.state[data-kind="done"] { border-color: #a7f3d0; background: #ecfdf5; }
+    button.state[data-kind="stop"] { border-color: #fde68a; background: #fffbeb; }
+    button.state[data-kind="miss"] { border-color: #fecdd3; background: #fff1f2; }
+    button.state.on { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.15); }
+    .print-only { display: none; }
+    footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--navy); }
+    @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .tile.hot .glyph { transform: none; } }
+    @media print {
+      body { background: white; }
+      .controls, .panel, footer { display: none; }
+      .print-only { display: block; }
+      .scroller { overflow: visible; }
+      .wire { stroke: #1e3a5f; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Arquitectura</h1>
+    <p class="lead">Un solo proceso Node. Pulsa una caja para leer qué hace en el flujo. El recuadro naranja es el límite del proceso.</p>
+
+    <div class="legend">
+      <span><i class="sw" style="background:#1e3a5f"></i>Persona</span>
+      <span><i class="sw" style="background:#2f6fed"></i>Pantalla</span>
+      <span><i class="sw" style="background:#6d4aff"></i>API</span>
+      <span><i class="sw" style="background:#0f766e"></i>Regla</span>
+      <span><i class="sw" style="background:#059669"></i>Almacén</span>
+      <span><i class="sw" style="background:#f6c445"></i>Externo</span>
+      <span><i class="sw line"></i>Llamada</span>
+      <span><i class="sw" style="background:transparent;border:2px dashed #d97706"></i>No escribe</span>
+    </div>
+
+    <div class="controls" role="tablist" aria-label="Flujos">
+      <button type="button" class="tab" id="tab-arranque" role="tab" aria-selected="false">Arranque</button>
+      <button type="button" class="tab" id="tab-agenda" role="tab" aria-selected="false">Agenda</button>
+      <button type="button" class="tab" id="tab-cancelar" role="tab" aria-selected="false">Cancelar</button>
+      <button type="button" class="tab" id="tab-ofrecer" role="tab" aria-selected="false">Ofrecer</button>
+      <button type="button" class="tab" id="tab-respuesta" role="tab" aria-selected="false">Respuesta</button>
+      <button type="button" class="step" id="prev">Anterior</button>
+      <button type="button" class="step" id="next">Siguiente</button>
+      <button type="button" class="step" id="play" aria-pressed="false">Reproducir</button>
+    </div>
+
+    <div class="scroller">
+      <div class="canvas" id="canvas">
+        <div class="boundary"><b>Proceso Node 24</b></div>
+        <svg class="wires" viewBox="0 0 1120 640" aria-hidden="true">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e3a5f"></path>
+            </marker>
+            <marker id="arrow-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#b6c3d4"></path>
+            </marker>
+          </defs>
+          <path id="e-sw" class="wire" d="M164 286 H214" marker-end="url(#arrow-dim)"></path>
+          <path id="e-ws" class="wire" d="M214 304 H164" marker-end="url(#arrow-dim)"></path>
+          <path id="e-wa" class="wire" d="M392 286 H454" marker-end="url(#arrow-dim)"></path>
+          <path id="e-aw" class="wire" d="M454 304 H392" marker-end="url(#arrow-dim)"></path>
+          <path id="e-ad" class="wire" d="M632 278 H690" marker-end="url(#arrow-dim)"></path>
+          <path id="e-da" class="wire" d="M690 296 H632" marker-end="url(#arrow-dim)"></path>
+          <path id="e-ar" class="wire" d="M532 228 V128" marker-end="url(#arrow-dim)"></path>
+          <path id="e-ra" class="wire" d="M558 128 V228" marker-end="url(#arrow-dim)"></path>
+          <path id="e-ab" class="wire" d="M548 378 V478 H748" marker-end="url(#arrow-dim)"></path>
+          <path id="e-ba" class="wire" d="M748 496 H572 V378" marker-end="url(#arrow-dim)"></path>
+          <path id="e-cb" class="wire" d="M992 486 H840" marker-end="url(#arrow-dim)"></path>
+          <text class="tag" x="168" y="274">usa</text>
+          <text class="tag" x="400" y="274">/api</text>
+          <text class="tag" x="640" y="266">regla</text>
+          <text class="tag" x="456" y="186">hora</text>
+          <text class="tag" x="600" y="466">SQL</text>
+          <text class="tag" x="860" y="474">carga</text>
+          <circle id="packet" r="5" fill="#1e3a5f" cx="164" cy="286" hidden></circle>
+        </svg>
+
+        <button type="button" class="tile" data-id="persona" style="left:16px;top:230px" aria-pressed="false">
+          <span class="glyph" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="12" rx="1.6"/><path d="M2 19h20"/></svg>
+          </span>
+          <strong>Secretaria</strong>
+          <small>Persona · escritorio</small>
+        </button>
+        <button type="button" class="tile" data-id="web" style="left:244px;top:230px" aria-pressed="false">
+          <span class="glyph" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/></svg>
+          </span>
+          <strong>Web</strong>
+          <small>Contenedor · React</small>
+        </button>
+        <button type="button" class="tile" data-id="api" style="left:484px;top:230px" aria-pressed="false">
+          <span class="glyph" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 7 L4 12 L9 17M15 7 L20 12 L15 17"/></svg>
+          </span>
+          <strong>API</strong>
+          <small>Contenedor · Hono</small>
+        </button>
+        <button type="button" class="tile" data-id="domain" style="left:720px;top:230px" aria-pressed="false">
+          <span class="glyph" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.2-2.8 7.2-7 9-4.2-1.8-7-4.8-7-9V6l7-3z"/></svg>
+          </span>
+          <strong>Dominio</strong>
+          <small>Contenedor · reglas</small>
+        </button>
+        <button type="button" class="tile side" data-id="reloj" style="left:350px;top:36px" aria-pressed="false">
+          <span>
+            <strong>Reloj</strong>
+            <small>16-12-2026 12:00</small>
+          </span>
+          <span class="glyph" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+          </span>
+        </button>
+        <button type="button" class="tile" data-id="db" style="left:720px;top:430px" aria-pressed="false">
+          <span class="glyph" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg>
+          </span>
+          <strong>Datos</strong>
+          <small>Almacén · SQLite</small>
+        </button>
+        <button type="button" class="tile" data-id="csv" style="left:960px;top:446px" aria-pressed="false">
+          <span class="glyph" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h6l2 2h10v10H3z"/></svg>
+          </span>
+          <strong>Paquete</strong>
+          <small>Externo · CSV</small>
+        </button>
+      </div>
+    </div>
+
+    <article class="panel" id="panel" aria-live="polite">
+      <p class="kicker" id="kicker">Diagrama</p>
+      <h2 id="ptitle">Pulsa una caja</h2>
+      <p id="pbody">Cada caja es una parte del sistema. La flecha dice quién llama a quién. La regla no está en la pantalla ni en la base.</p>
+      <div class="cols">
+        <div><h3>Hace</h3><ul id="does"></ul></div>
+        <div><h3>No hace</h3><ul id="doesnt"></ul></div>
+      </div>
+    </article>
+
+    <h2 class="section">Estados de la cita</h2>
+    <p class="lead">Pulsa un estado. Se encienden solo las salidas legales y el panel explica la transición.</p>
+    <div class="states" id="states">
+      <button type="button" class="state" data-state="agendada" data-kind="open">agendada</button>
+      <button type="button" class="state" data-state="confirmada" data-kind="open">confirmada</button>
+      <button type="button" class="state" data-state="llego" data-kind="open">llego</button>
+      <button type="button" class="state" data-state="atendida" data-kind="done">atendida</button>
+      <button type="button" class="state" data-state="cancelada" data-kind="stop">cancelada</button>
+      <button type="button" class="state" data-state="no_asistio" data-kind="miss">no_asistio</button>
+    </div>
+
+    <div class="print-only">
+      <h2>Qué hace cada caja</h2>
+      <ul>
+        <li>Secretaria: usa la agenda en el escritorio. No calcula el orden ni el riesgo.</li>
+        <li>Web: muestra lo que la API ya decidió. No reordena la lista ni autoriza transiciones.</li>
+        <li>API: valida el HTTP, pide la regla y guarda el resultado. No recalcula la regla.</li>
+        <li>Dominio: transiciones, 60 minutos, orden, solapes, riesgo y códigos N°231. No lee disco ni el reloj del sistema.</li>
+        <li>Reloj: parte en 2026-12-16 12:00. La ventana de riesgo no se mueve con él.</li>
+        <li>Datos: SQLite en memoria. Consultar la siguiente persona no escribe. La oferta nace al registrar la respuesta.</li>
+        <li>Paquete: los CSV se leen al arrancar y no se modifican. Queda fuera del proceso.</li>
+      </ul>
+      <h2>Flujos</h2>
+      <ol>
+        <li>Arranque: el reloj queda fijo, los CSV entran a SQLite y el mismo proceso sirve la pantalla.</li>
+        <li>Agenda: la secretaria elige el día, la API lee CEN-01 y el dominio marca el riesgo.</li>
+        <li>Cancelar: el dominio decide la transición. Con 60 minutos o más el cupo se libera.</li>
+        <li>Ofrecer: se consulta el orden y no se escribe ninguna oferta.</li>
+        <li>Respuesta: nace la fila. Si rechaza o no contesta, la siguiente queda abierta.</li>
+      </ol>
+    </div>
+
+    <footer>
+      <a href="stack.md">Por qué este corte</a>
+      · las reglas numeradas siguen en <a href="../plan.md">el plan</a>
+    </footer>
+  </main>
+  <script>
+    const catalog = {
+      persona: {
+        kicker: "Persona",
+        title: "Secretaria",
+        body: "Trabaja en el navegador, en un escritorio. Elige el día, cambia el estado de la cita, ofrece el cupo y anota si la persona acepta, rechaza o no contesta.",
+        does: ["Abre la agenda del 16, 17 o 18 de diciembre.", "Ve la siguiente persona y registra la respuesta.", "Puede mover el reloj de la demo."],
+        doesnt: ["No ordena la lista de espera.", "No decide si una transición es legal.", "No calcula el riesgo."]
+      },
+      web: {
+        kicker: "Contenedor · pantalla",
+        title: "Web",
+        body: "React pinta la agenda, el panel y los recordatorios. Cada acción sale por /api y la pantalla muestra lo que vuelve, sin recargar todo el proceso.",
+        does: ["Muestra solo las transiciones que la API marca como legales.", "Pide la siguiente persona del cupo liberado.", "Actualiza la hora visible cuando el reloj cambia."],
+        doesnt: ["No vuelve a ordenar la lista.", "No aplica la tabla de estados.", "No habla con SQLite."]
+      },
+      api: {
+        kicker: "Contenedor · entrada HTTP",
+        title: "API",
+        body: "Hono recibe la llamada, valida el cuerpo y la fecha, toma la hora del reloj y le pide la decisión al dominio. Después guarda solo el resultado.",
+        does: ["Traduce el contrato: agenda, transición, siguiente, oferta, panel, recordatorios y reloj.", "Responde 400 si el cuerpo no sirve, 404 si no existe y 409 si la regla lo rechaza.", "Escribe la oferta cuando se registra la respuesta."],
+        doesnt: ["No recalcula la prioridad ni el solape.", "No inventa una segunda frase para la oferta que queda abierta."]
+      },
+      domain: {
+        kicker: "Contenedor · reglas puras",
+        title: "Dominio",
+        body: "Aquí vive la decisión. Recibe la hora como dato. Compara, acepta o rechaza, y devuelve el resultado. No sabe de HTTP ni de tablas.",
+        does: ["Aplica la tabla de estados. agendada no salta a llego.", "Libera el cupo solo si la cancelación ocurre con 60 minutos o más.", "Ordena Alta, Media, Baja, luego fecha de ingreso y paciente.", "Cuenta el riesgo del 17-09-2026 al 16-12-2026, historial más agenda."],
+        doesnt: ["No llama a Date.now().", "No abre SQL ni lee el CSV.", "No asigna el id de la cita nueva."]
+      },
+      reloj: {
+        kicker: "Estado del servidor",
+        title: "Reloj",
+        body: "La demo no usa la hora real de la máquina. Parte en 2026-12-16 12:00 y vive en el servidor. La API se la pasa al dominio en cada llamada.",
+        does: ["Fija el instante de una transición y de una oferta.", "Se puede adelantar o atrasar desde la demo."],
+        doesnt: ["No mueve la ventana de riesgo.", "El dominio no lo consulta por su cuenta."]
+      },
+      db: {
+        kicker: "Almacén",
+        title: "Datos",
+        body: "SQLite nace en memoria al arrancar el proceso. Guarda citas, ofertas y si el cupo quedó liberado. Al cerrar el proceso, la base desaparece y los CSV se vuelven a cargar.",
+        does: ["Lee el día de CEN-01.", "Inserta la oferta al registrar la respuesta.", "Completa una sola vez la respuesta que estaba vacía.", "Guarda la cita nueva en confirmada si aceptan."],
+        doesnt: ["Consultar la siguiente persona no escribe.", "No borra ofertas.", "No trata como liberadas las cinco cancelaciones que ya venían en el archivo."]
+      },
+      csv: {
+        kicker: "Sistema externo",
+        title: "Paquete",
+        body: "Los archivos de data/01_no_show son la evidencia del caso. Entran una vez, al arrancar, y quedan fuera del proceso. El dibujo los deja al otro lado del límite naranja.",
+        does: ["Trae agenda, lista de espera, historial, centros y los códigos N°231."],
+        doesnt: ["No se edita.", "No se consulta en cada clic.", "El dominio no lo abre."]
+      }
+    };
+
+    const flows = {
+      arranque: [
+        { nodes: ["reloj"], edges: ["e-ar"], text: "El reloj del servidor parte en 2026-12-16 12:00. El dominio no lo lee solo." },
+        { nodes: ["csv", "db"], edges: ["e-cb"], text: "Los CSV cruzan el límite y entran a una base nueva en memoria. El archivo no se modifica." },
+        { nodes: ["db", "api", "web"], edges: ["e-ba", "e-aw"], text: "El mismo proceso queda sirviendo la API y la pantalla." }
+      ],
+      agenda: [
+        { nodes: ["persona", "web"], edges: ["e-sw"], text: "La secretaria elige el 16, el 17 o el 18." },
+        { nodes: ["web", "api"], edges: ["e-wa"], text: "La pantalla pide GET /api/agenda?fecha=. La API valida la fecha." },
+        { nodes: ["api", "db"], edges: ["e-ab"], text: "Datos lee las citas de CEN-01 de ese día." },
+        { nodes: ["api", "domain"], edges: ["e-ad"], text: "El dominio marca el riesgo. La ventana sigue anclada al 16-12." },
+        { nodes: ["domain", "api", "web", "persona"], edges: ["e-da", "e-aw", "e-ws"], text: "Vuelven estado, box, código N°231 y la marca de riesgo." }
+      ],
+      cancelar: [
+        { nodes: ["web"], edges: [], text: "La pantalla solo ofrece transiciones legales." },
+        { nodes: ["web", "api"], edges: ["e-wa"], text: "POST /api/citas/:id/transiciones, con el estado y la hora." },
+        { nodes: ["api", "reloj", "domain"], edges: ["e-ar", "e-ad"], text: "La API toma la hora del reloj y el dominio aplica la tabla. A los 60 minutos el cupo se libera." },
+        { nodes: ["domain", "api", "db"], edges: ["e-da", "e-ab"], text: "Se guarda el estado nuevo y si el cupo quedó liberado." },
+        { nodes: ["api", "web"], edges: ["e-aw"], text: "Si la transición no existe, la API responde 409 y la pantalla no cambia la cita." }
+      ],
+      ofrecer: [
+        { nodes: ["web", "api"], edges: ["e-wa"], text: "GET /api/citas/:id/siguiente. Todavía no hay fila de oferta.", nowrite: true },
+        { nodes: ["api", "domain"], edges: ["e-ad"], text: "El dominio ordena Alta, Media, Baja, fecha de ingreso y paciente, y salta otro centro o un solape.", nowrite: true },
+        { nodes: ["domain", "api", "web"], edges: ["e-da", "e-aw"], text: "Vuelven la persona y los saltos. Datos no escribe.", nowrite: true }
+      ],
+      respuesta: [
+        { nodes: ["web", "api"], edges: ["e-wa"], text: "POST /api/ofertas con acepta, rechaza o no_contesta." },
+        { nodes: ["api", "domain"], edges: ["e-ad"], text: "El dominio cierra esa respuesta y, si toca, deja la siguiente abierta." },
+        { nodes: ["domain", "api", "db"], edges: ["e-da", "e-ab"], text: "Nace la fila. La respuesta vacía se completa una sola vez. No se borra nada." },
+        { nodes: ["db", "api", "web", "persona"], edges: ["e-ba", "e-aw", "e-ws"], text: "Si acepta, hay una cita nueva confirmada, en el mismo profesional, box y hora." }
+      ]
+    };
+
+    const states = {
+      agendada: {
+        to: ["confirmada", "cancelada", "no_asistio"],
+        body: "Sale hacia confirmada, cancelada o no_asistio. No hay paso directo a llego.",
+        does: ["Confirmada deja la cita lista para la llegada.", "Cancelada libera el cupo solo si faltan 60 minutos o más.", "no_asistio cierra la cita y el cupo no se ofrece."],
+        doesnt: ["No pasa a llego.", "No pasa a atendida."]
+      },
+      confirmada: {
+        to: ["llego", "cancelada", "no_asistio"],
+        body: "La persona ya confirmó. Puede llegar, cancelar o no asistir.",
+        does: ["llego abre el único paso hacia atendida.", "La cancelación usa la misma regla de los 60 minutos."],
+        doesnt: ["No vuelve a agendada.", "No pasa directo a atendida."]
+      },
+      llego: {
+        to: ["atendida"],
+        body: "La persona está en el box. La única salida legal es atendida.",
+        does: ["Pasa a atendida cuando termina la atención."],
+        doesnt: ["No se cancela desde aquí.", "No se marca no_asistio."]
+      },
+      atendida: {
+        to: [],
+        body: "La atención terminó. No tiene salida. Pedir no_asistio desde aquí es la transición que el caso rechaza.",
+        does: ["Queda cerrada."],
+        doesnt: ["No pasa a no_asistio.", "No libera un cupo."]
+      },
+      cancelada: {
+        to: [],
+        body: "La cita quedó cancelada. Si al cancelar faltaban 60 minutos o más, el cupo está liberado y se puede ofrecer. Si faltaba menos, no.",
+        does: ["Conserva el resultado de la liberación, no lo deduce después del estado."],
+        doesnt: ["Las cinco cancelaciones del paquete no liberan al cargar: no traen hora.", "no_asistio no es una cancelación que libere."]
+      },
+      no_asistio: {
+        to: [],
+        body: "La persona no llegó. El cupo no vuelve a la lista, ni aunque se marque con mucha anticipación.",
+        does: ["Cierra la cita.", "Cuenta para el riesgo si la fecha cae en la ventana."],
+        doesnt: ["Nunca libera el cupo."]
+      }
+    };
+
+    const kicker = document.getElementById("kicker");
+    const ptitle = document.getElementById("ptitle");
+    const pbody = document.getElementById("pbody");
+    const does = document.getElementById("does");
+    const doesnt = document.getElementById("doesnt");
+    const packet = document.getElementById("packet");
+    const playButton = document.getElementById("play");
+    const tabs = document.querySelectorAll("[role='tab']");
+    let mode = "idle";
+    let flowId = "arranque";
+    let step = 0;
+    let timer = 0;
+    let frame = 0;
+
+    function list(target, items) {
+      target.innerHTML = "";
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        target.appendChild(li);
+      });
+    }
+
+    function showCard(entry) {
+      kicker.textContent = entry.kicker;
+      ptitle.textContent = entry.title;
+      pbody.textContent = entry.body;
+      list(does, entry.does);
+      list(doesnt, entry.doesnt);
+    }
+
+    function wiresOff() {
+      document.querySelectorAll(".wire").forEach((edge) => {
+        edge.classList.remove("on", "quiet");
+        edge.setAttribute("marker-end", "url(#arrow-dim)");
+      });
+    }
+
+    function paintFlow() {
+      const current = flows[flowId][step];
+      document.querySelectorAll(".tile").forEach((node) => {
+        const on = current.nodes.includes(node.dataset.id);
+        node.classList.toggle("hot", on);
+        node.classList.toggle("selected", false);
+        node.setAttribute("aria-pressed", "false");
+        node.classList.toggle("quiet", node.dataset.id === "db" && current.nowrite === true);
+      });
+      document.querySelectorAll(".wire").forEach((edge) => {
+        const on = current.edges.includes(edge.id);
+        edge.classList.toggle("on", on);
+        edge.setAttribute("marker-end", on ? "url(#arrow)" : "url(#arrow-dim)");
+      });
+      showCard({
+        kicker: "Flujo · " + flowId,
+        title: "Paso " + (step + 1) + " de " + flows[flowId].length,
+        body: current.text,
+        does: current.nodes.map((id) => catalog[id].title),
+        doesnt: current.nowrite ? ["Datos no escribe en este paso."] : ["La regla no se recalcula en la pantalla."]
+      });
+      movePacket(current.edges[0] || "");
+    }
+
+    function movePacket(edgeId) {
+      cancelAnimationFrame(frame);
+      if (!edgeId || mode !== "flow") {
+        packet.hidden = true;
+        return;
+      }
+      const path = document.getElementById(edgeId);
+      const length = path.getTotalLength();
+      packet.hidden = false;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const started = performance.now();
+      const duration = reduce ? 0 : 700;
+      const tick = (now) => {
+        const t = duration === 0 ? 1 : Math.min(1, (now - started) / duration);
+        const point = path.getPointAtLength(t * length);
+        packet.setAttribute("cx", point.x);
+        packet.setAttribute("cy", point.y);
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    }
+
+    function selectBox(id) {
+      setPlaying(false);
+      mode = "box";
+      packet.hidden = true;
+      tabs.forEach((tab) => tab.setAttribute("aria-selected", "false"));
+      document.querySelectorAll(".state").forEach((node) => node.classList.remove("on"));
+      document.querySelectorAll(".tile").forEach((node) => {
+        const on = node.dataset.id === id;
+        node.classList.toggle("selected", on);
+        node.classList.toggle("hot", false);
+        node.classList.remove("quiet");
+        node.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const touch = {
+        persona: ["e-sw", "e-ws"],
+        web: ["e-sw", "e-ws", "e-wa", "e-aw"],
+        api: ["e-wa", "e-aw", "e-ad", "e-da", "e-ar", "e-ra", "e-ab", "e-ba"],
+        domain: ["e-ad", "e-da"],
+        reloj: ["e-ar", "e-ra"],
+        db: ["e-ab", "e-ba", "e-cb"],
+        csv: ["e-cb"]
+      };
+      document.querySelectorAll(".wire").forEach((edge) => {
+        const on = touch[id].includes(edge.id);
+        edge.classList.toggle("on", on);
+        edge.classList.remove("quiet");
+        edge.setAttribute("marker-end", on ? "url(#arrow)" : "url(#arrow-dim)");
+      });
+      showCard(catalog[id]);
+    }
+
+    function selectFlow(id) {
+      mode = "flow";
+      flowId = id;
+      step = 0;
+      document.querySelectorAll(".state").forEach((node) => node.classList.remove("on"));
+      tabs.forEach((tab) => tab.setAttribute("aria-selected", tab.id === "tab-" + id ? "true" : "false"));
+      paintFlow();
+    }
+
+    function move(delta) {
+      if (mode !== "flow") selectFlow(flowId);
+      const size = flows[flowId].length;
+      step = (step + delta + size) % size;
+      paintFlow();
+    }
+
+    function setPlaying(on) {
+      playButton.setAttribute("aria-pressed", on ? "true" : "false");
+      playButton.textContent = on ? "Pausa" : "Reproducir";
+      clearInterval(timer);
+      timer = on ? window.setInterval(() => move(1), 1800) : 0;
+    }
+
+    document.querySelectorAll(".tile").forEach((node) => {
+      node.addEventListener("click", () => selectBox(node.dataset.id));
+    });
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        setPlaying(false);
+        selectFlow(tab.id.replace("tab-", ""));
+      });
+    });
+    document.getElementById("prev").addEventListener("click", () => { setPlaying(false); move(-1); });
+    document.getElementById("next").addEventListener("click", () => { setPlaying(false); move(1); });
+    playButton.addEventListener("click", () => {
+      if (mode !== "flow") selectFlow(flowId);
+      setPlaying(playButton.getAttribute("aria-pressed") !== "true");
+    });
+
+    function showState(name) {
+      setPlaying(false);
+      mode = "state";
+      packet.hidden = true;
+      tabs.forEach((tab) => tab.setAttribute("aria-selected", "false"));
+      wiresOff();
+      document.querySelectorAll(".tile").forEach((node) => {
+        node.classList.remove("selected", "hot", "quiet");
+        node.setAttribute("aria-pressed", "false");
+      });
+      const entry = states[name];
+      document.querySelectorAll(".state").forEach((node) => {
+        const id = node.dataset.state;
+        node.classList.toggle("on", id === name || entry.to.includes(id));
+      });
+      showCard({
+        kicker: "Estado de la cita",
+        title: name,
+        body: entry.body,
+        does: entry.does,
+        doesnt: entry.doesnt
+      });
+    }
+
+    document.querySelectorAll(".state").forEach((node) => {
+      node.addEventListener("click", () => showState(node.dataset.state));
+    });
+
+    selectBox("api");
+  </script>
+</body>
+</html>
