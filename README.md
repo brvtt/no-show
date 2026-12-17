@@ -30,7 +30,7 @@ npm run build
 npm start
 ```
 
-Eso abre un solo proceso. Escucha solo en `127.0.0.1`, en el puerto de la variable `PORT` o, si no existe, el 3000. Sirve la pantalla ya construida y la API. Ábrela en `http://127.0.0.1:3000/`. Al arrancar crea una base SQLite en memoria y vuelve a cargar los CSV. No hay contraseñas ni servicios externos. Al cerrar el proceso, la base desaparece y la demo vuelve al paquete.
+Eso abre un solo proceso. Sin variable `HOST`, escucha solo en `127.0.0.1`, en el puerto de la variable `PORT` o, si no existe, el 3000. Sirve la pantalla ya construida y la API. Ábrela en `http://127.0.0.1:3000/`. Al arrancar crea una base SQLite en memoria y vuelve a cargar los CSV. No hay contraseñas ni servicios externos. Al cerrar el proceso, la base desaparece y la demo vuelve al paquete. En un hosting, `HOST=0.0.0.0` hace que el mismo proceso acepte la visita desde fuera. Otro valor de `HOST` se rechaza.
 
 Para cambiar la pantalla mientras se desarrolla hacen falta dos procesos: `npm start` y, en otra terminal, `npm run dev`. Esa segunda dirección es `http://localhost:5173/`. Ahí hay que usar `localhost`, no `127.0.0.1`. `dist/` y `node_modules/` no van en el repositorio: quien revisa los genera con los comandos de arriba.
 
@@ -61,7 +61,7 @@ Pedir `no_asistio` para una cita `atendida` responde 409.
 
 ## Qué quedó fuera
 
-Login real, mensajes reales, ficha clínica, cifrado de la base local, WAF, HIPAA, rate limit, Playwright, Docker, TLS y una base que sobreviva al reinicio. El proceso escucha solo en el equipo local. La pantalla pide usuario y contraseña, pero cualquier valor entra: el perfil solo elige la vista. No hay Dockerfile: quien revisa en local usa Node 24. Lo que evita instalar algo es la URL, y esa se evalúa después de publicar el repositorio.
+Login real, mensajes reales, ficha clínica, cifrado de la base local, WAF, HIPAA, rate limit, Playwright, Docker, TLS y una base que sobreviva al reinicio. En local el proceso escucha solo en el equipo. La pantalla pide usuario y contraseña, pero cualquier valor entra: el perfil solo elige la vista. No hay Dockerfile: quien revisa en local usa Node 24. La URL, si se publica, es este mismo proceso con `HOST=0.0.0.0`.
 
 Esto es un prototipo. Los datos son ficticios con forma clínica y hay que reevaluar esos controles antes de cualquier dato real.
 

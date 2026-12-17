@@ -42,6 +42,29 @@ describe("listen", () => {
     expect(server.address()).toMatchObject({ address: "127.0.0.1" });
   });
 
+  it("binds every interface when HOST is 0.0.0.0", async () => {
+    const previous = process.env.HOST;
+    process.env.HOST = "0.0.0.0";
+    const exposed = listen(0);
+    try {
+      await waitUntilListening(exposed);
+      expect(exposed.address()).toMatchObject({ address: "0.0.0.0" });
+    } finally {
+      restoreHost(previous);
+      await closeServer(exposed);
+    }
+  });
+
+  it("rejects a HOST other than loopback or every interface", () => {
+    const previous = process.env.HOST;
+    process.env.HOST = "10.0.0.8";
+    try {
+      expect(() => listen(0)).toThrow("HOST must be 127.0.0.1 or 0.0.0.0");
+    } finally {
+      restoreHost(previous);
+    }
+  });
+
   it("logs method, path, status and duration without the query", async () => {
     const spy = vi.spyOn(console, "info").mockImplementation(() => undefined);
     try {
@@ -88,6 +111,36 @@ describe("listen", () => {
     expect(result.body).toBe('{"error":"Cuerpo inválido"}');
   });
 });
+
+function waitUntilListening(target: Server): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("listen timed out")), 3_000);
+    target.on("listening", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+function closeServer(target: Server): Promise<void> {
+  return new Promise((resolve, reject) => {
+    target.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+function restoreHost(previous: string | undefined): void {
+  if (previous === undefined) {
+    delete process.env.HOST;
+    return;
+  }
+  process.env.HOST = previous;
+}
 
 function postUntilResponse(options: {
   headers: Record<string, string>;

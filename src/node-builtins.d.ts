@@ -3,7 +3,7 @@ interface ImportMeta {
 }
 
 declare const process: {
-  env: { PORT?: string };
+  env: { PORT?: string; HOST?: string };
   argv: string[];
 };
 

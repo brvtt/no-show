@@ -151,13 +151,13 @@ El formulario pide un repositorio, una URL de demo o un ZIP. El camino de esta e
 
 Para que desplegar sea posible sin rehacer la aplicación:
 
-- Un solo proceso Node sirve la API y la interfaz ya construida. En local escucha solo en `127.0.0.1`, en `PORT` o el 3000.
+- Un solo proceso Node sirve la API y la interfaz ya construida. Sin `HOST`, escucha solo en `127.0.0.1`, en `PORT` o el 3000. Con `HOST=0.0.0.0` acepta la visita del hosting.
 - Al arrancar carga los CSV en una base nueva. No hay contraseñas ni servicios externos.
 - El disco del hosting gratuito se puede borrar al reiniciar. La demo vuelve a los datos del paquete y el README lo dice.
 - El repositorio tiene que ser público. Si es privado, quien revisa no puede abrirlo.
 - No hay Dockerfile. Quien revisa en local instala Node 24. La vía en la que no se instala nada es la URL.
 
-Camino previsto, cuando exista el repo público y haya un sí para desplegar: un servicio web en Render conectado a ese repositorio, con Node 24. Render construye desde el repo y no pide otra base ni una imagen. En ese paso el proceso tiene que escuchar en la interfaz que el hosting publica; hoy escucha solo en `127.0.0.1`, y ese cambio no está hecho. Fly.io no se prepara ahora. Si Render no estuviera disponible, el hosting se vuelve a mirar entonces. No se despliega nada en este cierre.
+Camino previsto, cuando exista el repo público y haya un sí para desplegar: un servicio web en Render conectado a ese repositorio, con Node 24.24.0. Render construye desde el repo y no pide otra base ni una imagen. El servicio define `HOST=0.0.0.0`. El build es `npm install --include=dev && npm run build`, porque Vite está en las dependencias de desarrollo. Render asigna `PORT`. Fly.io no se prepara ahora. Si Render no estuviera disponible, el hosting se vuelve a mirar entonces. Crear el servicio en Render sigue siendo un paso aparte: el código ya puede escucharlo.
 
 ## Pruebas
 
@@ -240,4 +240,4 @@ El README ya se contrastó con el correo y con esta bitácora. La pantalla se ti
 Sigue haciendo falta un sí aparte para:
 
 - Publicar el repositorio. La aplicación ya corre en local con la pantalla.
-- Evaluar el hosting y desplegar, cuando esa publicación exista. El camino previsto es Render con Node 24, sin Dockerfile. La escucha pública no está hecha.
+- Crear el servicio en Render, con Node 24, sin Dockerfile, y con `HOST=0.0.0.0`. El código ya acepta esa variable.

@@ -354,3 +354,21 @@ Decisión: no se dockeriza. El arranque local sigue siendo Node 24. La URL, si h
 La pantalla ya se titulaba NO-SHOW en el acceso y en `index.html`. El enunciado, el plan, las directrices, la estructura, el stack, el diagrama, `AGENTS.md` y el README decían el caso de otra forma o hablaban como si la pantalla, el stack o Playwright siguieran abiertos. Quedó escrito que el problema se llama No-show y la herramienta se titula NO-SHOW. El stack queda cerrado, no propuesto. Playwright no entra. No hay Dockerfile. El proceso local escucha en `127.0.0.1`; escuchar en la interfaz de un hosting es parte del despliegue y no está hecho. El `tsconfig` ya incluye DOM y JSX. El nombre del paquete pasa de `cupos` a `no-show`.
 
 No se reescribió la historia de esta bitácora. `docs/arquitectura/arquitectura.pdf` se imprimió de nuevo desde el HTML con Chrome headless: una hoja A4 apaisada, 126546 bytes, cabecera `%PDF-1.4`. Muestra el diagrama, los seis estados y el texto de las cajas y los flujos. No se publicó ni se desplegó. No se ejecutó `npm test` ni `npm run typecheck` en este paso: el cambio es de documentación, del nombre del paquete y de esa impresión.
+
+## 2026-12-17 — Escucha para Render
+
+Sin `HOST`, `npm start` sigue en `127.0.0.1`. Con `HOST=0.0.0.0` el mismo proceso acepta la visita del hosting. Otro valor se rechaza. En Render el servicio usa Node 24.24.0, `HOST=0.0.0.0` y el build `npm install --include=dev && npm run build`, porque Vite está en las dependencias de desarrollo. El arranque es `npm start`. Render asigna `PORT`. No se creó el servicio. No hay Dockerfile.
+
+Se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 8 archivos, 50 pruebas, todas pasaron. Duración 197 ms. Código de salida 0. Una prueba nueva comprueba `0.0.0.0` y otra rechaza un host distinto.
+
+```
+npm run typecheck
+```
+
+La primera corrida falló: el ambiente de Node solo declaraba `PORT`. Se agregó `HOST` y `tsc --noEmit` terminó sin errores. Código de salida 0.

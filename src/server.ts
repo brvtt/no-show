@@ -8,10 +8,12 @@ import { loadPackage, openMemoryDatabase } from "./db/database.ts";
 import { REFERENCE_AT } from "./domain/time.ts";
 
 const REQUEST_TIMEOUT_MS = 10_000;
-const HOST = "127.0.0.1";
+const LOOPBACK_HOST = "127.0.0.1";
+const PUBLIC_HOST = "0.0.0.0";
 const INVALID_BODY = new TextEncoder().encode('{"error":"Cuerpo inválido"}');
 
 export function listen(port = Number(process.env.PORT ?? "3000")): Server {
+  const host = bindHost();
   const db = openMemoryDatabase();
   loadPackage(db);
   const app = createApp({
@@ -20,15 +22,26 @@ export function listen(port = Number(process.env.PORT ?? "3000")): Server {
     log: writeAccessLog,
   });
   const server = createServer((request, response) => {
-    void forward(app, request, response);
+    void forward(app, request, response, host);
   });
   server.requestTimeout = REQUEST_TIMEOUT_MS;
-  server.listen(port, HOST, () => {
+  server.listen(port, host, () => {
     const bound = server.address();
     const actualPort = bound ? bound.port : port;
-    console.info(`Escuchando en ${HOST}:${actualPort}`);
+    console.info(`Escuchando en ${host}:${actualPort}`);
   });
   return server;
+}
+
+function bindHost(): string {
+  const configured = process.env.HOST?.trim();
+  if (!configured || configured === LOOPBACK_HOST) {
+    return LOOPBACK_HOST;
+  }
+  if (configured === PUBLIC_HOST) {
+    return PUBLIC_HOST;
+  }
+  throw new Error("HOST must be 127.0.0.1 or 0.0.0.0");
 }
 
 function writeAccessLog(entry: AccessLog): void {
@@ -40,11 +53,12 @@ async function forward(
   app: { fetch: (request: Request) => Response | Promise<Response> },
   incoming: IncomingMessage,
   outgoing: ServerResponse,
+  boundHost: string,
 ): Promise<void> {
   const started = Date.now();
   try {
     const hostHeader = incoming.headers["host"];
-    const host = typeof hostHeader === "string" ? hostHeader : HOST;
+    const host = typeof hostHeader === "string" ? hostHeader : boundHost;
     const url = new URL(incoming.url ?? "/", `http://${host}`);
     if (!url.pathname.startsWith("/api")) {
       serveStatic(url.pathname, outgoing);

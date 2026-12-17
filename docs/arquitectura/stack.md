@@ -53,9 +53,9 @@ La frase del plan que llama a la interfaz de Python «más pobre» no es el argu
 
 La API y la pantalla ya corren.
 
-- **Hoy.** `npm start` ejecuta `node --experimental-strip-types src/server.ts`. Un proceso escucha solo en `127.0.0.1`, en `PORT` o el 3000, abre SQLite en memoria y carga los CSV. Hono no trae servidor de Node: `src/server.ts` traduce `node:http` a `app.fetch`. Si existe `dist/`, ese mismo proceso sirve la pantalla construida.
+- **Hoy.** `npm start` ejecuta `node --experimental-strip-types src/server.ts`. Sin `HOST`, el proceso escucha solo en `127.0.0.1`, en `PORT` o el 3000, abre SQLite en memoria y carga los CSV. `HOST=0.0.0.0` es la escucha del hosting. Hono no trae servidor de Node: `src/server.ts` traduce `node:http` a `app.fetch`. Si existe `dist/`, ese mismo proceso sirve la pantalla construida.
 - **Desarrollo de la pantalla.** `npm run dev` sirve la interfaz con Vite y proxifica `/api` al proceso Node. El navegador ve un solo origen en `http://localhost:5173/`. No se abre CORS. La política de contenido estricta de las directrices se aplica al servir `dist/`, porque en desarrollo rompería la recarga de Vite.
-- **Quien revisa.** `npm run build` y después `npm start`. El mismo proceso sirve la API y los archivos de `dist/`. Escucha `PORT` solo en `127.0.0.1`. Una URL pública exigiría escuchar en la interfaz del hosting; ese cambio queda para el despliegue y no está hecho.
+- **Quien revisa.** `npm run build` y después `npm start`. El mismo proceso sirve la API y los archivos de `dist/`. En local escucha `PORT` solo en `127.0.0.1`. En Render, `HOST=0.0.0.0`.
 - **Arranque.** Base nueva en memoria. Carga de los CSV sin modificar `data/01_no_show`. El reloj de la demo parte en 2026-12-16 12:00 y vive en el servidor. El dominio no llama a `Date.now()`. La ventana de riesgo no se mueve con ese reloj.
 - **Identificadores.** La base asigna el id de la cita recuperada y la clave de cada oferta. El dominio devuelve la cita nueva sin id.
 - **Cupo liberado.** No se infiere de una fila que ya venía `cancelada`. Se guarda el resultado de la transición. Las cinco cancelaciones del paquete no generan oferta al cargar.
