@@ -3,6 +3,8 @@
 Perfil sugerido: Full-stack.  
 Elección del desafío: caso 1. La elección en el sitio no se puede cambiar.
 
+El enunciado llama al problema No-show. La herramienta construida se titula **NO-SHOW** en el acceso, en el título de la página y en el README. Es el mismo caso, no un segundo producto.
+
 ## Misión
 
 Construir la herramienta que usa la secretaria de un centro médico para ver la agenda del día, registrar quién llegó y quién no, y ofrecer cada cupo liberado a la persona correcta de la lista de espera.

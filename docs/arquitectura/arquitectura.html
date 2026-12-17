@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Arquitectura — cupos que no se pierden</title>
+  <title>Arquitectura — NO-SHOW</title>
   <style>
     :root {
       --ink: #1e293b;
@@ -171,10 +171,35 @@
     @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .tile.hot .glyph { transform: none; } }
     @media print {
+      @page { size: A4 landscape; margin: 6mm 7mm; }
       body { background: white; }
-      .controls, .panel, footer { display: none; }
-      .print-only { display: block; }
+      main {
+        max-width: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 168mm 1fr;
+        column-gap: 5mm;
+        align-items: start;
+      }
+      h1 { margin: 0; font-size: 16px; }
+      .lead { max-width: none; margin: 1mm 0 2mm; font-size: 10px; }
+      .legend { margin: 0 0 2mm; gap: 5px 8px; font-size: 9px; }
+      .controls, .panel, footer, .hint { display: none; }
+      h2.section { margin: 2mm 0 0; font-size: 12px; }
       .scroller { overflow: visible; }
+      .canvas { zoom: 0.54; }
+      .states { margin-top: 1mm; }
+      button.state { font-size: 10px; padding: 5px 8px; }
+      .print-only {
+        display: block;
+        grid-column: 2;
+        grid-row: 1 / span 6;
+        font-size: 9.5px;
+        line-height: 1.28;
+      }
+      .print-only h2 { font-size: 12px; margin: 0 0 1.5mm; }
+      .print-only ul, .print-only ol { margin: 0 0 3mm; padding-left: 14px; }
+      .print-only li { margin: 0.6mm 0; }
       .wire { stroke: #1e3a5f; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -183,7 +208,7 @@
 <body>
   <main>
     <h1>Arquitectura</h1>
-    <p class="lead">Un solo proceso Node. Pulsa una caja para leer qué hace en el flujo. El recuadro naranja es el límite del proceso.</p>
+    <p class="lead">NO-SHOW es un solo proceso Node. <span class="hint">Pulsa una caja para leer qué hace en el flujo.</span> El recuadro naranja es el límite del proceso.</p>
 
     <div class="legend">
       <span><i class="sw" style="background:#1e3a5f"></i>Persona</span>
@@ -304,7 +329,7 @@
     </article>
 
     <h2 class="section">Estados de la cita</h2>
-    <p class="lead">Pulsa un estado. Se encienden solo las salidas legales y el panel explica la transición.</p>
+    <p class="lead hint">Pulsa un estado. Se encienden solo las salidas legales y el panel explica la transición.</p>
     <div class="states" id="states">
       <button type="button" class="state" data-state="agendada" data-kind="open">agendada</button>
       <button type="button" class="state" data-state="confirmada" data-kind="open">confirmada</button>

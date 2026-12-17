@@ -4,7 +4,7 @@ Este archivo es la entrada. El detalle vive en `docs/` y manda sobre este resume
 
 ## Qué es este repositorio
 
-Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secretaria no pierda cupos. Los datos de `data/01_no_show/` son ficticios y no se editan. El dominio, la API, la pantalla de la secretaria y el panel de la jefa ya están escritos. Publicar y desplegar todavía no.
+Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secretaria no pierda cupos. La pantalla se titula NO-SHOW. Los datos de `data/01_no_show/` son ficticios y no se editan. El dominio, la API, la pantalla de la secretaria y el panel de la jefa ya están escritos. Publicar el repositorio y desplegar una URL todavía no. No hay Dockerfile.
 
 ## Leer antes de cambiar código
 
@@ -17,6 +17,7 @@ Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secr
 ## Cómo trabajar
 
 - El hilo principal lleva el objetivo. Delega exploración y tareas acotadas. No reabras el caso ni el stack.
+- La referencia de ingeniería es la edición local de solo lectura AI-SEF 1.0.0. No se modifica desde este repositorio y no se lee `archive/`.
 - El incremento 5 está cerrado en lo local: el README ya se contrastó con el correo. Publicar el repositorio y desplegar una URL piden un sí aparte. Instalar solo las dependencias que nombra `docs/plan.md`; cualquier otra pide un sí. `react-dom`, sus tipos y `@vitejs/plugin-react` ya se instalaron para la pantalla.
 - No publiques el repositorio ni despliegues. Eso pide un sí aparte.
 - Identificadores y pruebas en inglés. Interfaz, README y mensajes de commit en español. El tipo del commit queda en inglés (`docs`, `feat`, `fix`, `test`).
@@ -26,4 +27,4 @@ Caso 1 del desafío de Talento UC CHRISTUS: agenda ambulatoria para que una secr
 
 ## Límites
 
-Playwright, login real, mensajes reales, ficha clínica y una capa hexagonal no entran. El acceso de la pantalla no comprueba usuario ni clave. El paquete de datos no se reformatea.
+Playwright, Docker, login real, mensajes reales, ficha clínica y una capa hexagonal no entran. El arranque local es Node 24. El acceso de la pantalla no comprueba usuario ni clave. El paquete de datos no se reformatea.

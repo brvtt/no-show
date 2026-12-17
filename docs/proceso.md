@@ -312,3 +312,45 @@ npm run build
 Vite v8.4.4. Salió `dist/index.html`, `dist/assets/index-n170ynBM.css` (10.97 kB) y `dist/assets/index-B0YiI6vi.js` (246.22 kB). Código de salida 0.
 
 En el navegador, `http://localhost:5173/`: el acceso tiene tinte azul y verde y el tema oscuro. Como secretaria, Cancelar abre el cuadro y Volver deja CIT-0068 confirmada; Confirmar la cancela. Con el reloj en 2026-12-17 09:00, un segundo Acepta muestra el cuadro «La oferta ya fue respondida». Al refrescar, PAC-200 queda «Recuperada en CIT-0154» y ya no ofrece Acepta, Rechaza ni No contesta. PAC-022 en CIT-0154 dice «Recuperada de CIT-0068». Como jefa, el panel muestra 1 liberado y 1 recuperado, la oferta se pulsa y el detalle sale a la derecha, sin botones de la agenda. Ajustes cambia a oscuro y «Reiniciar demo» vuelve al paquete: reloj 2026-12-16 12:00, panel en cero y CIT-0068 confirmada. Se miró el encuadre en 1920, 1024, 768 y 390 px: en 768 y 390 las columnas se apilan y la lista sigue visible. La demo quedó reiniciada.
+
+## 2026-12-17 — Carga, error, foco y escucha local
+
+La pantalla separa cargando, vacío y error en la agenda, el panel, la persona siguiente y los recordatorios. Al pedir otro día la lista anterior no se muestra como si fuera la nueva. Un fetch caído dice «No se pudo conectar con el servidor.» y un cuerpo que no es JSON dice «La respuesta no se pudo leer.» El texto que ya viene en el JSON de la API se conserva. Mientras una acción confirmada sigue en curso, Confirmar queda deshabilitado y el cuadro sigue abierto.
+
+El proceso escribe el log de acceso con método, ruta, estado y duración, sin cuerpo. La lectura del cuerpo se corta en el mismo tope de la API: lo que se pasa responde 400 con `{"error":"Cuerpo inválido"}` y no se lee el resto. `npm start` escucha solo en `127.0.0.1`. El timeout de 10 segundos se mantiene.
+
+El cuadro de error es `alertdialog` y el de confirmación sigue siendo `dialog`. Los dos describen el motivo. El foco se queda dentro y, al cerrar, vuelve al control que lo abrió. Los paginadores de citas y de ofertas conservan «Anterior» y «Siguiente» y se distinguen por el nombre accesible. Ajustes es un grupo con nombre, no un cuadro modal. No se cambiaron colores. Esta entrega no trae ESLint ni Prettier: la comprobación estática es `npm run typecheck`.
+
+No se instaló nada. No se publicó ni se desplegó. No se editó `data/01_no_show/`. No se agregaron CHECK, índices, OpenAPI, CI, Docker, Playwright ni login.
+
+Se ejecutó:
+
+```
+npm test
+```
+
+Vitest v5.1.2. 8 archivos, 48 pruebas, todas pasaron. Duración 208 ms. Código de salida 0. Las pruebas nuevas cubren el fallo de red y el cuerpo que no es JSON en español, el texto de error que ya trae el JSON, la escucha en `127.0.0.1`, el log sin la consulta y el corte del cuerpo por encima del tope.
+
+```
+npm run typecheck
+```
+
+`tsc --noEmit`. Sin errores. Código de salida 0.
+
+```
+npm run build
+```
+
+Vite v8.4.4. Salió `dist/index.html`, `dist/assets/index-n170ynBM.css` (10.97 kB) y `dist/assets/index-DXPl_MHF.js` (249.57 kB). Código de salida 0. La hoja de estilo no cambió de nombre: no se tocaron colores.
+
+`npm start` escribió `Escuchando en 127.0.0.1:3000`. El log de esa corrida tiene la forma `GET /api/panel 200 2ms` y `PUT /api/reloj 400 1ms`: método, ruta, estado y duración, sin cuerpo.
+
+En el navegador, `http://localhost:5173/`, con la API en marcha. Al pasar al 18 de diciembre, mientras la agenda seguía en curso, el día quedaba pulsado, la lista decía «Cargando la agenda.», tenía 0 filas y no mostraba las citas del día anterior. Con la agenda caída, la lista decía «No se pudo cargar la agenda.» y no «Ninguna cita coincide.» ni «Cargando la agenda.»; el cuadro era `alertdialog` con «No se pudo conectar con el servidor.». Pulsar el 18 y cerrar con Escape devolvió el foco a «18 de diciembre». Una búsqueda sin coincidencias, con la agenda cargada, sí dice «Ninguna cita coincide.». Con el reloj inválido el cuadro describe «Cuerpo inválido»; Tab y Shift+Tab se quedan en Entendido y Escape devuelve el foco a Fijar. Al fallar los recordatorios se lee «No se pudieron cargar los recordatorios.», no «No hay recordatorios a esta hora.». Al cancelar CIT-0068 con la petición retenida, Confirmar estaba deshabilitado y el cuadro seguía abierto; al terminar, la cita quedó cancelada y el cuadro se cerró. La persona siguiente era PAC-022. Al fallar esa búsqueda se lee «No se pudo buscar a quién ofrecer el cupo.» y no «Buscando a quién ofrecer el cupo.». Como jefa, el panel caído dice «No se pudo cargar el panel.» y no «Cargando el panel.». Con el panel cargado y «Todos», los dos paginadores se llaman «Página anterior de citas» y «Página anterior de ofertas» (el texto visible sigue siendo Anterior y Siguiente); había 51 citas. Ajustes es un grupo de nombre «Ajustes» y no un `dialog`. Esa base en memoria quedó con CIT-0068 cancelada y seis rechazos. El paquete no se modificó. Las horas de trabajo todavía no se cierran.
+
+## 2026-12-17 — Nombre NO-SHOW y documentos antes de publicar
+
+Decisión: no se dockeriza. El arranque local sigue siendo Node 24. La URL, si hay un sí después de publicar el repositorio, es un proceso Node en Render, no una imagen. Fly.io no se prepara ahora. Quien postula publica el repositorio; el hosting se evalúa después.
+
+La pantalla ya se titulaba NO-SHOW en el acceso y en `index.html`. El enunciado, el plan, las directrices, la estructura, el stack, el diagrama, `AGENTS.md` y el README decían el caso de otra forma o hablaban como si la pantalla, el stack o Playwright siguieran abiertos. Quedó escrito que el problema se llama No-show y la herramienta se titula NO-SHOW. El stack queda cerrado, no propuesto. Playwright no entra. No hay Dockerfile. El proceso local escucha en `127.0.0.1`; escuchar en la interfaz de un hosting es parte del despliegue y no está hecho. El `tsconfig` ya incluye DOM y JSX. El nombre del paquete pasa de `cupos` a `no-show`.
+
+No se reescribió la historia de esta bitácora. `docs/arquitectura/arquitectura.pdf` se imprimió de nuevo desde el HTML con Chrome headless: una hoja A4 apaisada, 126546 bytes, cabecera `%PDF-1.4`. Muestra el diagrama, los seis estados y el texto de las cajas y los flujos. No se publicó ni se desplegó. No se ejecutó `npm test` ni `npm run typecheck` en este paso: el cambio es de documentación, del nombre del paquete y de esa impresión.

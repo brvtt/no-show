@@ -2,7 +2,7 @@
 
 Estado: **validado el 16-12-2026**. El stack de `docs/plan.md` se mantiene. Esta página explica por qué y cómo se arma el sistema. Si una regla de aquí choca con una decisión numerada del plan, manda el plan.
 
-El diagrama interactivo está en `arquitectura.html`: cada caja se pulsa y el panel explica qué hace en el flujo. El PDF es una impresión de ese diagrama, `arquitectura.pdf`. Si el dibujo cambia, el PDF se vuelve a generar desde el HTML.
+El diagrama interactivo está en `arquitectura.html`: cada caja se pulsa y el panel explica qué hace en el flujo. El PDF es una impresión de ese diagrama, `arquitectura.pdf`, en una hoja A4 apaisada. Si el dibujo cambia, el PDF se vuelve a generar desde el HTML.
 
 ## Decisión
 
@@ -27,13 +27,13 @@ El plazo del correo es de unas 4 a 6 horas hasta el 22 de diciembre de 2026. El 
 
 La pantalla con React se mantiene a propósito, no solo porque ya estaba en el plan. El ciclo de ofrecer un cupo y ver a la siguiente se actualiza en la misma vista. Python serviría HTML y recargaría la página. Next.js acercaría la regla al componente. El 16-12-2026 se volvió a mirar ese punto como si no hubiera código, y se dejó React.
 
-En esta máquina Node v24.21.0 abre `node:sqlite` en memoria. El despliegue previsto, si alcanza, es un proceso Node 24 en un hosting gratuito. Al arrancar se vuelven a cargar los CSV. No hay módulo nativo que compilar.
+En esta máquina Node v24.21.0 abre `node:sqlite` en memoria. El despliegue previsto, si alcanza y hay un sí, es un proceso Node 24 en un hosting gratuito. Al arrancar se vuelven a cargar los CSV. No hay módulo nativo que compilar y no hay Dockerfile. La pantalla de esa herramienta se titula NO-SHOW.
 
 ## Comparación
 
 | Criterio | Python, FastAPI, SQLite y HTML del servidor | Next.js en un solo proyecto | TypeScript, Hono, `node:sqlite`, React y Vite |
 | --- | --- | --- | --- |
-| Tiempo que queda | Hay que reescribir el dominio y las pruebas. | Reutiliza el dominio, pero hay que rearmar el proceso y la base. | El dominio ya está. Falta la API, la base y la pantalla. |
+| Tiempo que queda | Hay que reescribir el dominio y las pruebas. | Reutiliza el dominio, pero hay que rearmar el proceso y la base. | Dominio, API y pantalla ya están. Cambiar de stack los reharía. |
 | Pruebas de R1–R7 | Posibles, después de rehacerlas. | El dominio se puede probar; las rutas quedan más mezcladas con la interfaz. | El dominio se prueba sin servidor. La API se prueba con el router, sin abrir un puerto. |
 | Pantalla de la secretaria | Alcanza con páginas servidas. Cada acción recarga. | Buena, con más marco del que la pantalla usa. | Buena para el ciclo de ofrecer, responder y ver a la siguiente. |
 | Despliegue sin módulo nativo | SQLite viene con Python. | El build pesa más y hay que empaquetar el proceso. | Un proceso Node 24. `node:sqlite` ya viene en ese runtime. |
@@ -53,9 +53,9 @@ La frase del plan que llama a la interfaz de Python «más pobre» no es el argu
 
 La API y la pantalla ya corren.
 
-- **Hoy.** `npm start` ejecuta `node --experimental-strip-types src/server.ts`. Un proceso escucha `PORT` o el 3000, abre SQLite en memoria y carga los CSV. Hono no trae servidor de Node: `src/server.ts` traduce `node:http` a `app.fetch`. Si existe `dist/`, ese mismo proceso sirve la pantalla construida.
+- **Hoy.** `npm start` ejecuta `node --experimental-strip-types src/server.ts`. Un proceso escucha solo en `127.0.0.1`, en `PORT` o el 3000, abre SQLite en memoria y carga los CSV. Hono no trae servidor de Node: `src/server.ts` traduce `node:http` a `app.fetch`. Si existe `dist/`, ese mismo proceso sirve la pantalla construida.
 - **Desarrollo de la pantalla.** `npm run dev` sirve la interfaz con Vite y proxifica `/api` al proceso Node. El navegador ve un solo origen en `http://localhost:5173/`. No se abre CORS. La política de contenido estricta de las directrices se aplica al servir `dist/`, porque en desarrollo rompería la recarga de Vite.
-- **Producción y quien revisa, cuando la pantalla esté construida.** `npm run build` y después el mismo proceso: `node` sirve la API y los archivos de `dist/`. Escucha `PORT`.
+- **Quien revisa.** `npm run build` y después `npm start`. El mismo proceso sirve la API y los archivos de `dist/`. Escucha `PORT` solo en `127.0.0.1`. Una URL pública exigiría escuchar en la interfaz del hosting; ese cambio queda para el despliegue y no está hecho.
 - **Arranque.** Base nueva en memoria. Carga de los CSV sin modificar `data/01_no_show`. El reloj de la demo parte en 2026-12-16 12:00 y vive en el servidor. El dominio no llama a `Date.now()`. La ventana de riesgo no se mueve con ese reloj.
 - **Identificadores.** La base asigna el id de la cita recuperada y la clave de cada oferta. El dominio devuelve la cita nueva sin id.
 - **Cupo liberado.** No se infiere de una fila que ya venía `cancelada`. Se guarda el resultado de la transición. Las cinco cancelaciones del paquete no generan oferta al cargar.
@@ -81,8 +81,7 @@ Estas no cambian el stack. Evitan que el incremento 2 implemente la frase vieja.
 
 ## Piezas que el plan no nombra
 
-Se instalaron al construir la pantalla, con un sí: `react-dom`, `@types/react`, `@types/react-dom` y `@vitejs/plugin-react`. React en el navegador no monta sin el paquete del DOM.
-- El `tsconfig` actual no incluye DOM ni JSX. La pantalla necesita su propia configuración, o el chequeo de tipos falla al aparecer el primer `.tsx`.
+Se instalaron al construir la pantalla, con un sí: `react-dom`, `@types/react`, `@types/react-dom` y `@vitejs/plugin-react`. React en el navegador no monta sin el paquete del DOM. El `tsconfig` de la raíz incluye DOM y JSX, y `npm run typecheck` cubre la pantalla.
 
 `@hono/node-server` no entra mientras el puente con `node:http` sirva.
 

@@ -53,8 +53,8 @@ Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa
 | `src/domain` | Estados, orden, riesgo, elegibilidad. Sin framework | HTTP, SQL, React |
 | `src/api` | Rutas del contrato y validación del cuerpo | Calcular la regla de nuevo |
 | `src/db` | SQLite, carga al arrancar, ofertas de solo inserción | Decidir si una transición es legal |
-| `src/web` | Acceso visual, agenda, panel y recordatorios | Duplicar el orden de la lista. Comprobar usuarios |
-| `src/server.ts` | Arranque, puerto `PORT`, cabeceras, estáticos de `dist/` | Reglas de negocio |
+| `src/web` | Acceso visual titulado NO-SHOW, agenda, panel y recordatorios | Duplicar el orden de la lista. Comprobar usuarios |
+| `src/server.ts` | Arranque, puerto `PORT` solo en `127.0.0.1`, cabeceras, estáticos de `dist/` | Reglas de negocio |
 
 Las pruebas viven junto al código que prueban: `src/domain/cupo-liberation.test.ts` al lado de la regla. No hay una carpeta `tests/` aparte. Vitest las encuentra por el nombre `*.test.ts`.
 

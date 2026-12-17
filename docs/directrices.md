@@ -69,20 +69,22 @@ En este caso la regla es barata de probar abajo. El peso va ahí.
 | --- | --- | --- |
 | Dominio | CA1–CA5, transiciones ilegales, límite de 60 minutos, ventana de 90 días, orden que no sea alfabético, CIT-0068 y CIT-0088 | Vitest, sin red ni disco |
 | API y base | Una escritura y una lectura reales: transición rechazada, oferta que queda insertada, agenda que sale de SQLite | Vitest contra `node:sqlite` en memoria y el router de Hono |
-| Manual | El recorrido de la secretaria y el de la jefa, en el navegador, cuando exista la pantalla | Quien desarrolla, con el reloj de la demo |
-| Playwright | Un solo flujo feliz, y solo si la entrega ya está verde y sobra tiempo | No forma parte de la entrega base |
+| Manual | El recorrido de la secretaria y el de la jefa, en el navegador | Quien desarrolla, con el reloj de la demo |
+| Playwright | No entra en esta entrega | No se instala |
 
 El oráculo es el enunciado y `ejemplos_aceptacion.json`, no una copia de la fórmula que acaba de escribirse. Fowler muestra suites con cobertura y sin asserts en [AssertionFreeTesting](https://martinfowler.com/bliki/AssertionFreeTesting.html). El porcentaje de cobertura no es una meta: [TestCoverage](https://martinfowler.com/bliki/TestCoverage.html).
 
 Cada CA es una prueba de regresión fija. Un bug nuevo se reproduce en el nivel más bajo que lo puede nombrar, y esa prueba se queda.
 
-Playwright pide tests aislados, del comportamiento visible y sin dependencias de terceros: [Best practices](https://playwright.dev/docs/best-practices). Eso tiene costo de navegadores y de inestabilidad. Las reglas de este caso no necesitan ese costo. La verificación de la interfaz, cuando se construya, es un recorrido manual de los flujos del plan.
+Playwright pide tests aislados, del comportamiento visible y sin dependencias de terceros: [Best practices](https://playwright.dev/docs/best-practices). Eso tiene costo de navegadores y de inestabilidad. Las reglas de este caso no necesitan ese costo. La verificación de la interfaz es un recorrido manual de los flujos del plan.
 
-Vitest corre el dominio y el router con el mismo lenguaje del proyecto: [Why Vitest](https://vitest.dev/guide/why.html).
+Vitest corre el dominio y el router con el mismo lenguaje del proyecto: [Why Vitest](https://vitest.dev/guide/why.html). Esta entrega no trae ESLint ni Prettier. La comprobación estática es `npm run typecheck`.
 
 ## Interfaz
 
 La herramienta es de trabajo, no una pieza de marca. Apple reserva la decoración para cuando la función es seria y pide gráficos discretos, controles conocidos y comportamiento predecible. Los tres temas que sirven aquí, tomados de la guía archivada, son claridad, deferencia al contenido y profundidad solo para orientar: [UIKit transition themes](https://developer.apple.com/library/archive/documentation/UserExperience/Conceptual/TransitionGuide/index.html). La guía vigente de layout, tipo, color y feedback está en [layout](https://developer.apple.com/design/human-interface-guidelines/layout), [typography](https://developer.apple.com/design/human-interface-guidelines/typography), [color](https://developer.apple.com/design/human-interface-guidelines/color) y [feedback](https://developer.apple.com/design/human-interface-guidelines/feedback).
+
+La pantalla se titula NO-SHOW. El nombre sale del problema y quedó como título de la herramienta.
 
 Traducción a esta pantalla:
 

@@ -1,6 +1,6 @@
 # Plan de implementación — caso 1
 
-Estado: **en construcción el 16-12-2026**. Las decisiones de reglas, módulos, pruebas y seguridad quedan cerradas abajo. Los incrementos 1 a 4 están escritos y el README ya se contrastó con el correo. Publicar y desplegar siguen pidiendo un sí aparte.
+Estado: **incremento 5 cerrado en local**. Las decisiones de reglas, módulos, pruebas y seguridad quedan cerradas abajo. El README ya se contrastó con el correo. Publicar el repositorio y desplegar siguen pidiendo un sí aparte.
 
 ## Objetivo y alcance
 
@@ -66,23 +66,23 @@ El enunciado los deja fuera. No son un plus:
 
 ## Stack
 
-Opción que se propone: **TypeScript en un solo repositorio**.
+Queda cerrado: **TypeScript en un solo repositorio** y un solo proceso Node 24. El detalle de por qué se mantuvo está en `docs/arquitectura/stack.md`.
 
 - Dominio en funciones puras, sin framework. Ahí viven estados, orden, riesgo y ofertas.
 - Pruebas con Vitest, leyendo `data/01_no_show/ejemplos_aceptacion.json`.
 - API HTTP con Hono.
 - SQLite con `node:sqlite`, incluido en Node 24. En esta máquina, Node v24.21.0 ya abre una base en memoria. Así el servidor no necesita compilar módulos nativos y el mismo proceso puede desplegarse.
-- Interfaz con React y Vite, servida por el mismo proceso en producción.
+- Interfaz con React y Vite. La pantalla se titula NO-SHOW. Cuando existe `dist/`, la sirve el mismo proceso.
 - Las listas N°231 se cargan con su BOM y su separador `;`.
 
-Opciones que quedan sobre la mesa:
+Quedaron descartadas, y no se reabren:
 
 - Python con FastAPI, SQLite y páginas servidas por el mismo proceso. Menos piezas y una interfaz más pobre.
 - Next.js en un solo proyecto. El despliegue es directo y la regla de negocio queda más mezclada con la interfaz.
 
 SQLite en lugar de Postgres: el paquete cabe en memoria y no hay otro sistema que integrar.
 
-Instalar dependencias queda autorizado solo cuando se apruebe este plan.
+Las dependencias que nombra este plan ya están instaladas. Otra dependencia pide un sí.
 
 ## Incrementos
 
@@ -141,8 +141,9 @@ Objetivo: la persona que revisa abre un enlace y entiende la entrega.
 
 - README en español, sin datos identificables: cómo ejecutar, decisiones de este plan, qué quedó fuera, cómo se usó la IA y cómo se validó.
 - Respuesta corta a las 5.000 personas: el orden es la consulta indexada, no un sort en la pantalla.
-- El enlace de entrega es un repositorio git público. El repositorio local ya existe. Publicarlo pide un sí aparte, cuando la aplicación corra en local.
-- La URL desplegada va después. Si el hosting no queda listo antes del cierre, la entrega sigue siendo válida con el repositorio.
+- Hecho en local: el README. La aplicación ya corre en este equipo.
+- El enlace de entrega es un repositorio git público. El repositorio local ya existe. Publicarlo lo hace quien postula, con un sí aparte.
+- La URL desplegada va después de esa publicación. Si el hosting no queda listo antes del cierre, la entrega sigue siendo válida con el repositorio. No hay Dockerfile.
 
 ## Entrega y despliegue
 
@@ -150,20 +151,21 @@ El formulario pide un repositorio, una URL de demo o un ZIP. El camino de esta e
 
 Para que desplegar sea posible sin rehacer la aplicación:
 
-- Un solo proceso Node escucha `PORT`, sirve la API y la interfaz ya construida.
+- Un solo proceso Node sirve la API y la interfaz ya construida. En local escucha solo en `127.0.0.1`, en `PORT` o el 3000.
 - Al arrancar carga los CSV en una base nueva. No hay contraseñas ni servicios externos.
 - El disco del hosting gratuito se puede borrar al reiniciar. La demo vuelve a los datos del paquete y el README lo dice.
 - El repositorio tiene que ser público. Si es privado, quien revisa no puede abrirlo.
+- No hay Dockerfile. Quien revisa en local instala Node 24. La vía en la que no se instala nada es la URL.
 
-Camino de despliegue, cuando exista el repo público: un servicio web en Render conectado a ese repositorio, con Node 24. Render tiene plan gratuito, construye desde el repo y no pide otra base de datos. Fly.io sirve para el mismo contenedor si Render no estuviera disponible. No se despliega nada hasta que la solución esté probada en local y haya un sí para publicar.
+Camino previsto, cuando exista el repo público y haya un sí para desplegar: un servicio web en Render conectado a ese repositorio, con Node 24. Render construye desde el repo y no pide otra base ni una imagen. En ese paso el proceso tiene que escuchar en la interfaz que el hosting publica; hoy escucha solo en `127.0.0.1`, y ese cambio no está hecho. Fly.io no se prepara ahora. Si Render no estuviera disponible, el hosting se vuelve a mirar entonces. No se despliega nada en este cierre.
 
 ## Pruebas
 
-Según `docs/directrices.md`. Vitest en el dominio y en el router. Playwright no entra en la entrega. Un flujo de navegador, si sobra tiempo al final, sería uno solo y no reemplaza los CA.
+Según `docs/directrices.md`. Vitest en el dominio y en el router. Playwright no entra en la entrega. El recorrido de la pantalla es manual y no reemplaza los CA.
 
 - Dominio en el incremento 1: CA1–CA5, CIT-0068, CIT-0088, transiciones rechazadas, las 09:00 en punto liberan y las 09:30 no, PAC-028 / PAC-042 / PAC-173 sin marca de riesgo, prioridad que no se ordene como texto.
 - API y SQLite en memoria en el incremento 2: CA3 y CA4 por HTTP, la oferta nace al responder y la siguiente queda vacía una sola vez, un cuerpo inválido que responde 400.
-- Recorrido manual, cuando exista la pantalla: cancelar CIT-0068 con el reloj en 2026-12-17 08:30, ver a PAC-022, rechazar, ver a PAC-014 y las dos ofertas; abrir el 16-12 y ver el riesgo de PAC-052; la acción `no_asistio` no aparece en una cita `atendida`.
+- Recorrido manual de la pantalla: cancelar CIT-0068 con el reloj en 2026-12-17 08:30, ver a PAC-022, rechazar, ver a PAC-014 y las dos ofertas; abrir el 16-12 y ver el riesgo de PAC-052; la acción `no_asistio` no aparece en una cita `atendida`.
 
 No hay un porcentaje de cobertura como meta. El oráculo es el enunciado y `ejemplos_aceptacion.json`.
 
@@ -227,15 +229,15 @@ La hora de la operación viaja como `en` con el formato `AAAA-MM-DD HH:mm`. Si n
 
 - SQLite sigue en `node:sqlite`, ahora también porque el dominio y las pruebas no deben depender de un módulo nativo.
 - El plan anterior no decía el código HTTP ni cuándo una oferta se cierra. Eso ya no queda a criterio de quien implemente.
-- Playwright deja de ser una opción abierta del desarrollo. Pasa al plus final.
+- Playwright deja de ser una opción abierta. No entra en la entrega ni queda como plus.
 - Los controles de seguridad entran en el incremento 2, no como un capítulo aparte después.
 - La interfaz deja de decir solo «simple». Quedan fijados tipo, color, estados con texto y escritorio.
 
 ## Lo que sigue abierto
 
-El README ya se contrastó con el correo y con esta bitácora. Publicar el repositorio y dejar la URL siguen pidiendo un sí aparte.
+El README ya se contrastó con el correo y con esta bitácora. La pantalla se titula NO-SHOW. Publicar el repositorio y dejar la URL siguen pidiendo un sí aparte. No hay imagen Docker.
 
 Sigue haciendo falta un sí aparte para:
 
-- Publicar el repositorio, cuando la aplicación corra en local con la pantalla.
-- Desplegar en Render, cuando esa publicación exista.
+- Publicar el repositorio. La aplicación ya corre en local con la pantalla.
+- Evaluar el hosting y desplegar, cuando esa publicación exista. El camino previsto es Render con Node 24, sin Dockerfile. La escucha pública no está hecha.
