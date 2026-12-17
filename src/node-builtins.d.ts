@@ -39,21 +39,46 @@ declare module "node:http" {
   export interface IncomingMessage {
     method?: string;
     url?: string;
+    statusCode?: number;
     headers: Record<string, string | string[] | undefined>;
     on(event: "data", listener: (chunk: Uint8Array) => void): void;
     on(event: "end", listener: () => void): void;
     on(event: "error", listener: (error: Error) => void): void;
+    removeListener(event: "data", listener: (chunk: Uint8Array) => void): void;
+    removeListener(event: "end", listener: () => void): void;
+    removeListener(event: "error", listener: (error: Error) => void): void;
+    pause(): void;
+    destroy(): void;
   }
   export interface ServerResponse {
     writeHead(status: number, headers?: Record<string, string | string[]>): void;
-    end(body?: Uint8Array): void;
+    end(body?: Uint8Array, callback?: () => void): void;
   }
   export interface Server {
-    listen(port: number, callback?: () => void): void;
-    close(callback?: () => void): void;
+    listen(port: number, hostname: string, callback?: () => void): void;
+    close(callback?: (error?: Error) => void): void;
+    address(): { address: string; port: number } | null;
+    on(event: "listening", listener: () => void): void;
     requestTimeout: number;
+  }
+  export interface ClientRequest {
+    on(event: "error", listener: (error: Error) => void): void;
+    write(chunk: Uint8Array): void;
+    flushHeaders(): void;
+    end(): void;
+    destroy(): void;
   }
   export function createServer(
     listener: (request: IncomingMessage, response: ServerResponse) => void,
   ): Server;
+  export function request(
+    options: {
+      host: string;
+      port: number;
+      method: string;
+      path: string;
+      headers?: Record<string, string>;
+    },
+    callback: (response: IncomingMessage) => void,
+  ): ClientRequest;
 }

@@ -40,7 +40,7 @@ export function SettingsMenu(props: { theme: Theme; onTheme: (theme: Theme) => v
         Ajustes
       </button>
       {open ? (
-        <div className="settings-panel" id={panelId} role="dialog" aria-label="Ajustes">
+        <div className="settings-panel" id={panelId} role="group" aria-label="Ajustes">
           <p className="kicker">Apariencia</p>
           <div className="segment" role="group" aria-label="Apariencia">
             <button type="button" aria-pressed={props.theme === "light"} onClick={() => props.onTheme("light")}>

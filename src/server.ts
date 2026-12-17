@@ -1,28 +1,39 @@
 import { readFileSync } from "node:fs";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createApp } from "./api/app.ts";
+import { BODY_LIMIT, createApp, type AccessLog } from "./api/app.ts";
 import { createClock } from "./api/clock.ts";
 import { loadPackage, openMemoryDatabase } from "./db/database.ts";
 import { REFERENCE_AT } from "./domain/time.ts";
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const HOST = "127.0.0.1";
+const INVALID_BODY = new TextEncoder().encode('{"error":"Cuerpo inválido"}');
 
-export function listen(port = Number(process.env.PORT ?? "3000")): void {
+export function listen(port = Number(process.env.PORT ?? "3000")): Server {
   const db = openMemoryDatabase();
   loadPackage(db);
   const app = createApp({
     db,
     clock: createClock(REFERENCE_AT),
+    log: writeAccessLog,
   });
   const server = createServer((request, response) => {
     void forward(app, request, response);
   });
   server.requestTimeout = REQUEST_TIMEOUT_MS;
-  server.listen(port, () => {
-    console.info(`Escuchando en el puerto ${port}`);
+  server.listen(port, HOST, () => {
+    const bound = server.address();
+    const actualPort = bound ? bound.port : port;
+    console.info(`Escuchando en ${HOST}:${actualPort}`);
   });
+  return server;
+}
+
+function writeAccessLog(entry: AccessLog): void {
+  const path = entry.path.split("?")[0] ?? entry.path;
+  console.info(`${entry.method} ${path} ${entry.status} ${entry.durationMs}ms`);
 }
 
 async function forward(
@@ -30,20 +41,23 @@ async function forward(
   incoming: IncomingMessage,
   outgoing: ServerResponse,
 ): Promise<void> {
+  const started = Date.now();
   try {
     const hostHeader = incoming.headers["host"];
-    const host = typeof hostHeader === "string" ? hostHeader : "127.0.0.1";
+    const host = typeof hostHeader === "string" ? hostHeader : HOST;
     const url = new URL(incoming.url ?? "/", `http://${host}`);
     if (!url.pathname.startsWith("/api")) {
       serveStatic(url.pathname, outgoing);
       return;
     }
-    const chunks: Uint8Array[] = [];
-    for await (const chunk of incomingStream(incoming)) {
-      chunks.push(chunk);
-    }
     const method = incoming.method ?? "GET";
-    const body = method === "GET" || method === "HEAD" ? undefined : new TextDecoder().decode(concat(chunks));
+    const bounded = await readBoundedBody(incoming, BODY_LIMIT);
+    if (bounded === "too-large") {
+      // Same cap as the API. The rest of the socket is not copied into memory.
+      rejectOversized(incoming, outgoing, started, method, url.pathname);
+      return;
+    }
+    const body = method === "GET" || method === "HEAD" ? undefined : new TextDecoder().decode(bounded);
     const request = new Request(url, {
       method,
       headers: headersFrom(incoming.headers),
@@ -105,22 +119,88 @@ function contentType(file: string): string {
   return "text/html; charset=utf-8";
 }
 
-function incomingStream(incoming: IncomingMessage): AsyncIterable<Uint8Array> {
-  return {
-    async *[Symbol.asyncIterator]() {
-      const chunks: Uint8Array[] = [];
-      await new Promise<void>((resolvePromise, reject) => {
-        incoming.on("data", (chunk) => {
-          chunks.push(chunk);
-        });
-        incoming.on("end", () => {
-          resolvePromise();
-        });
-        incoming.on("error", reject);
-      });
-      yield* chunks;
-    },
-  };
+function declaredLength(incoming: IncomingMessage): number | null {
+  const raw = incoming.headers["content-length"];
+  if (typeof raw !== "string" || raw === "") {
+    return null;
+  }
+  const size = Number.parseInt(raw, 10);
+  if (!Number.isFinite(size) || size < 0) {
+    return null;
+  }
+  return size;
+}
+
+function readBoundedBody(incoming: IncomingMessage, limit: number): Promise<Uint8Array | "too-large"> {
+  const transferEncoding = incoming.headers["transfer-encoding"];
+  const declared = declaredLength(incoming);
+  if (declared !== null && declared > limit && typeof transferEncoding !== "string") {
+    return Promise.resolve("too-large");
+  }
+  return new Promise((resolvePromise, reject) => {
+    const chunks: Uint8Array[] = [];
+    let received = 0;
+    let settled = false;
+
+    const finish = (result: Uint8Array | "too-large") => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      incoming.removeListener("data", onData);
+      incoming.removeListener("end", onEnd);
+      incoming.removeListener("error", onError);
+      resolvePromise(result);
+    };
+
+    const onData = (chunk: Uint8Array) => {
+      if (received + chunk.byteLength > limit) {
+        incoming.pause();
+        finish("too-large");
+        return;
+      }
+      received += chunk.byteLength;
+      chunks.push(chunk);
+    };
+
+    const onEnd = () => {
+      finish(concat(chunks));
+    };
+
+    const onError = (error: Error) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      incoming.removeListener("data", onData);
+      incoming.removeListener("end", onEnd);
+      incoming.removeListener("error", onError);
+      reject(error);
+    };
+
+    incoming.on("data", onData);
+    incoming.on("end", onEnd);
+    incoming.on("error", onError);
+  });
+}
+
+function rejectOversized(
+  incoming: IncomingMessage,
+  outgoing: ServerResponse,
+  started: number,
+  method: string,
+  path: string,
+): void {
+  incoming.pause();
+  outgoing.writeHead(400, {
+    "content-type": "application/json; charset=utf-8",
+    connection: "close",
+  });
+  writeAccessLog({ method, path, status: 400, durationMs: Date.now() - started });
+  outgoing.end(INVALID_BODY, () => {
+    incoming.on("error", () => undefined);
+    incoming.destroy();
+  });
 }
 
 function headersFrom(input: IncomingMessage["headers"]): Headers {

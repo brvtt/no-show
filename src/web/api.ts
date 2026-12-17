@@ -53,9 +53,22 @@ export type OfferResponse = "acepta" | "rechaza" | "no_contesta";
 
 export class ApiError extends Error {}
 
+const NETWORK_MESSAGE = "No se pudo conectar con el servidor.";
+const UNREADABLE_MESSAGE = "La respuesta no se pudo leer.";
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init);
-  const body: unknown = await response.json();
+  let response: Response;
+  try {
+    response = await fetch(path, init);
+  } catch {
+    throw new ApiError(NETWORK_MESSAGE);
+  }
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    throw new ApiError(UNREADABLE_MESSAGE);
+  }
   if (!response.ok) {
     const message =
       typeof body === "object" && body !== null && "error" in body && typeof body.error === "string"

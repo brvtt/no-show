@@ -35,7 +35,7 @@ import {
 } from "../domain/types.ts";
 import { nextCandidate, recordOfferResponse } from "../domain/waitlist.ts";
 
-const BODY_LIMIT = 32 * 1024;
+export const BODY_LIMIT = 32 * 1024;
 const APPOINTMENT_ID = /^CIT-\d{4}$/;
 const PATIENT_ID = /^PAC-\d{3}$/;
 const OFFER_RESPONSES = ["acepta", "rechaza", "no_contesta"] as const;
