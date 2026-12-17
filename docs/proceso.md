@@ -400,3 +400,11 @@ curl -sS --max-time 30 "https://no-show-72y1.onrender.com/api/agenda?fecha=2026-
 En el navegador, la misma dirección mostró el acceso: título NO-SHOW, «Cupos que no se pierden. Datos ficticios.», perfiles Secretaria y Jefa, y Entrar deshabilitado hasta escribir usuario y contraseña. No se entró a la agenda en esa visita.
 
 No se ejecutó `npm test` ni `npm run typecheck` en este paso: el cambio es de documentación.
+
+## 2026-12-17 — Horas de trabajo
+
+Quedan en 8,5. No son las 48 horas de los dos días de calendario. Se midieron los mensajes de los chats, en hora de Chile, y se descontó cada silencio de más de media hora. Los commits caen en los mismos tramos.
+
+El 16 de diciembre: 12:18–14:08, 14:09–14:46, 15:38–16:41, 17:12–17:26 y 17:48–19:35. El hueco de 14:46 a 15:38 no entra. El 17 de diciembre: 14:49–17:45. La suma es 8 horas 27 minutos, anotada como 8,5. Si se cuenta también la lectura del resumen entre 16:41 y 17:12, llega a 9. El correo esperaba unas 4 a 6 horas; el número registrado es el de estos tramos.
+
+No se ejecutó `npm test` ni `npm run typecheck` en este paso: el cambio es de documentación.

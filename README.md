@@ -71,4 +71,4 @@ Esto es un prototipo. Los datos son ficticios con forma clínica y hay que reeva
 
 La IA escribió el dominio, la API, la pantalla y esta documentación. No se aceptó el resultado sin ejecutarlo. `npm test` y `npm run typecheck` se corrieron y pasaron. Además se abrió la pantalla: los nombres oficiales, los recordatorios y el panel se contrastaron con la API.
 
-Correcciones que quedaron en la bitácora, no en un diario de prompts: la prioridad no se ordena como texto; el riesgo suma la agenda y no solo el historial; la oferta vacía se completa una sola vez; el stack se mantuvo después de contrastarlo con Python y con Next.js. El detalle está en `docs/proceso.md`. Las horas de trabajo todavía no se cierran.
+Correcciones que quedaron en la bitácora, no en un diario de prompts: la prioridad no se ordena como texto; el riesgo suma la agenda y no solo el historial; la oferta vacía se completa una sola vez; el stack se mantuvo después de contrastarlo con Python y con Next.js. El detalle está en `docs/proceso.md`. Las horas de trabajo son 8,5. Salen de los chats y los commits del 16 y el 17 de diciembre de 2026, descontando las pausas de más de media hora.

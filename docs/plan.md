@@ -237,4 +237,4 @@ La hora de la operación viaja como `en` con el formato `AAAA-MM-DD HH:mm`. Si n
 
 El README ya se contrastó con el correo y con esta bitácora. La pantalla se titula NO-SHOW. El repositorio público y la URL https://no-show-72y1.onrender.com están publicados. No hay imagen Docker. El rate limit se volvió a mirar al desplegar y sigue fuera.
 
-Las horas de trabajo no se anotan en el README: no hay un número registrado. Volver a desplegar, crear otro servicio o cambiar de hosting sigue pidiendo un sí.
+Las horas de trabajo quedan en 8,5. Salen de los chats y los commits del 16 y el 17 de diciembre de 2026, descontando las pausas de más de media hora. Volver a desplegar, crear otro servicio o cambiar de hosting sigue pidiendo un sí.
