@@ -2,7 +2,7 @@
 
 Cupos que no se pierden: agenda ambulatoria para que una secretaria no pierda un cupo cuando alguien cancela con tiempo. Es el caso 1 del desafío técnico de Talento UC CHRISTUS. El enunciado llama al problema No-show; la herramienta se titula NO-SHOW. Los datos de `data/01_no_show/` son ficticios y no se modifican.
 
-Hoy corren las reglas, la API, la pantalla de la secretaria, el panel de la jefa, los recordatorios y los nombres oficiales N°231. Publicar el repositorio lo hace quien postula. La URL de demo sigue pendiente.
+Hoy corren las reglas, la API, la pantalla de la secretaria, el panel de la jefa, los recordatorios y los nombres oficiales N°231. La demo pública está en https://no-show-72y1.onrender.com.
 
 ## Qué pide el desafío y qué hay aquí
 
@@ -14,7 +14,7 @@ El correo pide elegir un problema, usar el paquete ficticio y entregar un reposi
 | API sobre el paquete, sin modificar los CSV | Hecho. `npm start` levanta el proceso |
 | Pantalla para operar el día | Hecho. `npm run dev` la abre en el navegador |
 | Panel, recordatorios visibles y nombres oficiales N°231 | Hecho. La jefa ve el panel. La agenda muestra el nombre oficial, no la etiqueta del paquete |
-| Repositorio público o URL | El repositorio se publica aparte. La URL de demo no está y se evalúa después |
+| Repositorio público o URL | Hecho. La demo pública está en https://no-show-72y1.onrender.com |
 
 El detalle de las reglas está en `docs/plan.md`. El enunciado está en `docs/caso-1-no-show.md`.
 
@@ -30,7 +30,9 @@ npm run build
 npm start
 ```
 
-Eso abre un solo proceso. Sin variable `HOST`, escucha solo en `127.0.0.1`, en el puerto de la variable `PORT` o, si no existe, el 3000. Sirve la pantalla ya construida y la API. Ábrela en `http://127.0.0.1:3000/`. Al arrancar crea una base SQLite en memoria y vuelve a cargar los CSV. No hay contraseñas ni servicios externos. Al cerrar el proceso, la base desaparece y la demo vuelve al paquete. En un hosting, `HOST=0.0.0.0` hace que el mismo proceso acepte la visita desde fuera. Otro valor de `HOST` se rechaza.
+Eso abre un solo proceso. Sin variable `HOST`, escucha solo en `127.0.0.1`, en el puerto de la variable `PORT` o, si no existe, el 3000. Sirve la pantalla ya construida y la API. Ábrela en `http://127.0.0.1:3000/`. Al arrancar crea una base SQLite en memoria y vuelve a cargar los CSV. No hay contraseñas ni servicios externos. Al cerrar el proceso, la base desaparece y la demo vuelve al paquete. `HOST=0.0.0.0` hace que el mismo proceso acepte la visita desde fuera. Otro valor de `HOST` se rechaza.
+
+La demo pública está en https://no-show-72y1.onrender.com y abre la misma pantalla sin instalar nada. El plan gratuito se apaga si nadie entra durante un rato; la visita siguiente espera el nuevo arranque. Cada arranque vuelve al paquete y al reloj de las 12:00.
 
 Para cambiar la pantalla mientras se desarrolla hacen falta dos procesos: `npm start` y, en otra terminal, `npm run dev`. Esa segunda dirección es `http://localhost:5173/`. Ahí hay que usar `localhost`, no `127.0.0.1`. `dist/` y `node_modules/` no van en el repositorio: quien revisa los genera con los comandos de arriba.
 
@@ -61,7 +63,7 @@ Pedir `no_asistio` para una cita `atendida` responde 409.
 
 ## Qué quedó fuera
 
-Login real, mensajes reales, ficha clínica, cifrado de la base local, WAF, HIPAA, rate limit, Playwright, Docker, TLS y una base que sobreviva al reinicio. En local el proceso escucha solo en el equipo. La pantalla pide usuario y contraseña, pero cualquier valor entra: el perfil solo elige la vista. No hay Dockerfile: quien revisa en local usa Node 24. La URL, si se publica, es este mismo proceso con `HOST=0.0.0.0`.
+Login real, mensajes reales, ficha clínica, cifrado de la base local, WAF, HIPAA, rate limit, Playwright, Docker, TLS en el proceso y una base que sobreviva al reinicio. En local el proceso escucha solo en el equipo. La pantalla pide usuario y contraseña, pero cualquier valor entra: el perfil solo elige la vista. No hay Dockerfile: quien revisa en local usa Node 24. La demo pública es este mismo proceso en Render, con `HOST=0.0.0.0`, en https://no-show-72y1.onrender.com. El HTTPS de esa dirección lo termina Render.
 
 Esto es un prototipo. Los datos son ficticios con forma clínica y hay que reevaluar esos controles antes de cualquier dato real.
 

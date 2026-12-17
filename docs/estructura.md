@@ -1,6 +1,6 @@
 # Estructura del repositorio
 
-Esta carpeta es el repositorio que se publica. El mapa de abajo es el que se usa al crear archivos. No se abre una segunda carpeta de pruebas, de datos ni de documentación.
+Este es el repositorio publicado. El mapa de abajo es el que se usa al crear archivos. No se abre una segunda carpeta de pruebas, de datos ni de documentación.
 
 ## Árbol
 

@@ -1,6 +1,6 @@
 # Plan de implementación — caso 1
 
-Estado: **incremento 5 cerrado en local**. Las decisiones de reglas, módulos, pruebas y seguridad quedan cerradas abajo. El README ya se contrastó con el correo. Publicar el repositorio y desplegar siguen pidiendo un sí aparte.
+Estado: **entrega cerrada**. El incremento 5 está cerrado. El repositorio público existe y la demo corre en https://no-show-72y1.onrender.com. Las decisiones de reglas, módulos, pruebas y seguridad quedan cerradas abajo.
 
 ## Objetivo y alcance
 
@@ -27,7 +27,7 @@ Se incluyen los cuatro. El de los códigos entra en el modelo desde el primer in
 - Panel de la jefa: cupos liberados, cupos recuperados e historial de ofertas.
 - Recordatorios priorizados por riesgo de inasistencia, entre las citas que todavía no ocurren.
 - Modelo apoyado en los códigos oficiales N°231 (especialidad, tipo de consulta, tipo de identificador, región y comuna), mostrando el valor oficial de la lista.
-- URL desplegada, después de que la solución funcione en local. El enlace que se entrega sí o sí es el del repositorio público. La URL es un punto que suma y se intenta cuando el producto ya está listo.
+- URL desplegada en https://no-show-72y1.onrender.com. El enlace que se entrega sí o sí es el del repositorio público. La URL suma y ya está en línea.
 
 ### Plus, con costura y sin construirlo ahora
 
@@ -141,13 +141,13 @@ Objetivo: la persona que revisa abre un enlace y entiende la entrega.
 
 - README en español, sin datos identificables: cómo ejecutar, decisiones de este plan, qué quedó fuera, cómo se usó la IA y cómo se validó.
 - Respuesta corta a las 5.000 personas: el orden es la consulta indexada, no un sort en la pantalla.
-- Hecho en local: el README. La aplicación ya corre en este equipo.
-- El enlace de entrega es un repositorio git público. El repositorio local ya existe. Publicarlo lo hace quien postula, con un sí aparte.
-- La URL desplegada va después de esa publicación. Si el hosting no queda listo antes del cierre, la entrega sigue siendo válida con el repositorio. No hay Dockerfile.
+- Hecho: el README. La aplicación corre en local y en https://no-show-72y1.onrender.com.
+- Hecho: el repositorio git público. El enlace de entrega es ese repositorio.
+- Hecho: la URL desplegada. No hay Dockerfile.
 
 ## Entrega y despliegue
 
-El formulario pide un repositorio, una URL de demo o un ZIP. El camino de esta entrega es el repositorio público. La URL se agrega si el despliegue sale.
+El formulario pide un repositorio, una URL de demo o un ZIP. El camino de esta entrega es el repositorio público, y la URL de demo ya está en https://no-show-72y1.onrender.com.
 
 Para que desplegar sea posible sin rehacer la aplicación:
 
@@ -157,7 +157,7 @@ Para que desplegar sea posible sin rehacer la aplicación:
 - El repositorio tiene que ser público. Si es privado, quien revisa no puede abrirlo.
 - No hay Dockerfile. Quien revisa en local instala Node 24. La vía en la que no se instala nada es la URL.
 
-Camino previsto, cuando exista el repo público y haya un sí para desplegar: un servicio web en Render conectado a ese repositorio, con Node 24.24.0. Render construye desde el repo y no pide otra base ni una imagen. El servicio define `HOST=0.0.0.0`. El build es `npm install --include=dev && npm run build`, porque Vite está en las dependencias de desarrollo. Render asigna `PORT`. Fly.io no se prepara ahora. Si Render no estuviera disponible, el hosting se vuelve a mirar entonces. Crear el servicio en Render sigue siendo un paso aparte: el código ya puede escucharlo.
+La demo pública es un servicio web en Render, en https://no-show-72y1.onrender.com, con Node 24.24.0. Render construye desde el repositorio y no pide otra base ni una imagen. El servicio define `HOST=0.0.0.0` y `NODE_VERSION=24.24.0`. El build es `npm install --include=dev && npm run build`, porque Vite está en las dependencias de desarrollo. El arranque es `npm start`. Render asigna `PORT`. Fly.io no se prepara. No hay Dockerfile.
 
 ## Pruebas
 
@@ -178,9 +178,9 @@ No hay un porcentaje de cobertura como meta. El oráculo es el enunciado y `ejem
 ## Operaciones que piden un sí
 
 - Instalar dependencias al empezar, si este plan se aprueba.
-- Crear el repositorio git y publicarlo. El enlace público es la entrega; se hace cuando la aplicación corre en local.
-- Desplegar a Render, u otro hosting, y crear la URL. Es el punto que suma y va después del repositorio.
-- Cualquier dependencia distinta de las de este plan.
+- Crear el repositorio git y publicarlo. Ya se hizo. El enlace público es la entrega.
+- Desplegar a Render y crear la URL. Ya se hizo, en https://no-show-72y1.onrender.com.
+- Volver a desplegar, crear otro servicio, cambiar de hosting o instalar una dependencia distinta de las de este plan.
 
 ## Riesgos
 
@@ -208,7 +208,7 @@ Estas quedan fijas para implementar. Reabrir una exige anotarla en `docs/proceso
 11. Respuestas HTTP: 400 cuerpo inválido, 404 cita u oferta desconocida, 409 transición ilegal, oferta ya respondida o persona no elegible. El 500 no lleva stack. El JSON de error es `{ "error": "..." }`.
 12. La UI se llama NO-SHOW. Tipografía del sistema, fondo claro u oscuro, azul para la acción de la cita, verde para aceptar el cupo, y texto en cada estado. El acceso pide usuario y contraseña y no los comprueba: el perfil abre la pantalla de la secretaria o la de la jefa. Cada acción pide confirmación. Si el servidor la rechaza, el aviso sale en un cuadro. Aceptar un cupo crea una cita nueva y la liga a la cancelada; esa oferta ya no se responde. Ajustes cambia el tema y reinicia la demo al paquete y al reloj de las 12:00. La agenda cabe en el alto de la ventana en escritorio; un profesional se ve junto y el día completo se pagina de a 10. En tablet y teléfono las columnas se apilan. Un icono explica profesional, recordatorio, riesgo, reloj, liberado, recuperado y oferta.
 13. Seguridad del incremento 2: SQL parametrizado, validación por lista, límite de cuerpo, cabeceras mínimas, sin CORS, sin `.env` ni base generada en git, log sin cuerpo.
-14. Playwright, Testing Library, Zod, rate limit y bitácora general de estados quedan fuera de la construcción inicial. El rate limit se reconsidera solo al desplegar.
+14. Playwright, Testing Library, Zod, rate limit y bitácora general de estados quedan fuera. Al desplegar se volvió a mirar el rate limit y sigue fuera: la demo es un prototipo con datos ficticios y sin autenticación.
 
 ## Contrato HTTP mínimo
 
@@ -233,11 +233,8 @@ La hora de la operación viaja como `en` con el formato `AAAA-MM-DD HH:mm`. Si n
 - Los controles de seguridad entran en el incremento 2, no como un capítulo aparte después.
 - La interfaz deja de decir solo «simple». Quedan fijados tipo, color, estados con texto y escritorio.
 
-## Lo que sigue abierto
+## Cierre
 
-El README ya se contrastó con el correo y con esta bitácora. La pantalla se titula NO-SHOW. Publicar el repositorio y dejar la URL siguen pidiendo un sí aparte. No hay imagen Docker.
+El README ya se contrastó con el correo y con esta bitácora. La pantalla se titula NO-SHOW. El repositorio público y la URL https://no-show-72y1.onrender.com están publicados. No hay imagen Docker. El rate limit se volvió a mirar al desplegar y sigue fuera.
 
-Sigue haciendo falta un sí aparte para:
-
-- Publicar el repositorio. La aplicación ya corre en local con la pantalla.
-- Crear el servicio en Render, con Node 24, sin Dockerfile, y con `HOST=0.0.0.0`. El código ya acepta esa variable.
+Las horas de trabajo no se anotan en el README: no hay un número registrado. Volver a desplegar, crear otro servicio o cambiar de hosting sigue pidiendo un sí.

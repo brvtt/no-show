@@ -372,3 +372,31 @@ npm run typecheck
 ```
 
 La primera corrida falló: el ambiente de Node solo declaraba `PORT`. Se agregó `HOST` y `tsc --noEmit` terminó sin errores. Código de salida 0.
+
+## 2026-12-17 — Demo pública
+
+El servicio de Render ya existía. El commit en línea es `e5b6010`. La dirección es https://no-show-72y1.onrender.com. El log del servicio usa Node 24.24.0, el build `npm install --include=dev && npm run build` y `npm start`, y dice `Escuchando en 0.0.0.0:10000` antes de quedar en vivo. No hay Dockerfile. No se instaló nada. El rate limit se volvió a mirar y sigue fuera. Las horas no se cierran. El README, el plan, el stack, la estructura, el enunciado y `AGENTS.md` dejan de tratar la publicación y la URL como un paso pendiente.
+
+Se ejecutó, contra la URL pública:
+
+```
+curl -sS -D - --max-time 60 https://no-show-72y1.onrender.com/
+```
+
+HTTP/2 200. `content-type: text/html`. Título NO-SHOW. Cabecera `content-security-policy: default-src 'self'`.
+
+```
+curl -sS --max-time 30 https://no-show-72y1.onrender.com/api/reloj
+```
+
+`{"en":"2026-12-16 12:00"}`.
+
+```
+curl -sS --max-time 30 "https://no-show-72y1.onrender.com/api/agenda?fecha=2026-12-16"
+```
+
+51 citas. Centro Médico Aurora Providencia (ficticio).
+
+En el navegador, la misma dirección mostró el acceso: título NO-SHOW, «Cupos que no se pierden. Datos ficticios.», perfiles Secretaria y Jefa, y Entrar deshabilitado hasta escribir usuario y contraseña. No se entró a la agenda en esa visita.
+
+No se ejecutó `npm test` ni `npm run typecheck` en este paso: el cambio es de documentación.

@@ -77,7 +77,7 @@ Forma de entrega del proceso: repositorio, URL de demo o ZIP de hasta 50 MB, má
 - Panel de la jefa con cupos liberados y recuperados.
 - Recordatorios priorizados: a quién recordar primero según su riesgo de inasistencia.
 - Usar en el modelo los códigos oficiales de especialidad de la Norma Técnica N°231.
-- URL desplegada para probar.
+- URL desplegada para probar. Quedó en https://no-show-72y1.onrender.com.
 
 ## Fuera de alcance
 

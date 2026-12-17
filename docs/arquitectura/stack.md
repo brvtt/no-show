@@ -27,7 +27,7 @@ El plazo del correo es de unas 4 a 6 horas hasta el 22 de diciembre de 2026. El 
 
 La pantalla con React se mantiene a propósito, no solo porque ya estaba en el plan. El ciclo de ofrecer un cupo y ver a la siguiente se actualiza en la misma vista. Python serviría HTML y recargaría la página. Next.js acercaría la regla al componente. El 16-12-2026 se volvió a mirar ese punto como si no hubiera código, y se dejó React.
 
-En esta máquina Node v24.21.0 abre `node:sqlite` en memoria. El despliegue previsto, si alcanza y hay un sí, es un proceso Node 24 en un hosting gratuito. Al arrancar se vuelven a cargar los CSV. No hay módulo nativo que compilar y no hay Dockerfile. La pantalla de esa herramienta se titula NO-SHOW.
+En esta máquina Node v24.21.0 abre `node:sqlite` en memoria. La demo pública es un proceso Node 24.24.0 en Render, en https://no-show-72y1.onrender.com. Al arrancar se vuelven a cargar los CSV. No hay módulo nativo que compilar y no hay Dockerfile. La pantalla se titula NO-SHOW.
 
 ## Comparación
 
@@ -55,7 +55,7 @@ La API y la pantalla ya corren.
 
 - **Hoy.** `npm start` ejecuta `node --experimental-strip-types src/server.ts`. Sin `HOST`, el proceso escucha solo en `127.0.0.1`, en `PORT` o el 3000, abre SQLite en memoria y carga los CSV. `HOST=0.0.0.0` es la escucha del hosting. Hono no trae servidor de Node: `src/server.ts` traduce `node:http` a `app.fetch`. Si existe `dist/`, ese mismo proceso sirve la pantalla construida.
 - **Desarrollo de la pantalla.** `npm run dev` sirve la interfaz con Vite y proxifica `/api` al proceso Node. El navegador ve un solo origen en `http://localhost:5173/`. No se abre CORS. La política de contenido estricta de las directrices se aplica al servir `dist/`, porque en desarrollo rompería la recarga de Vite.
-- **Quien revisa.** `npm run build` y después `npm start`. El mismo proceso sirve la API y los archivos de `dist/`. En local escucha `PORT` solo en `127.0.0.1`. En Render, `HOST=0.0.0.0`.
+- **Quien revisa.** Puede abrir https://no-show-72y1.onrender.com sin instalar nada. En local, `npm run build` y después `npm start`. El mismo proceso sirve la API y los archivos de `dist/`. Sin `HOST` escucha `PORT` solo en `127.0.0.1`. En Render, `HOST=0.0.0.0`.
 - **Arranque.** Base nueva en memoria. Carga de los CSV sin modificar `data/01_no_show`. El reloj de la demo parte en 2026-12-16 12:00 y vive en el servidor. El dominio no llama a `Date.now()`. La ventana de riesgo no se mueve con ese reloj.
 - **Identificadores.** La base asigna el id de la cita recuperada y la clave de cada oferta. El dominio devuelve la cita nueva sin id.
 - **Cupo liberado.** No se infiere de una fila que ya venía `cancelada`. Se guarda el resultado de la transición. Las cinco cancelaciones del paquete no generan oferta al cargar.
